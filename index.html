@@ -720,7 +720,8 @@ details.fsa-col{display:none!important}
       // TEK KALEM dışındaki ekleme / ayar kartlarını gizle
       document.querySelectorAll('div.card').forEach(function(c){
         if(c.closest('#liste')) return; // maç kartı kalsın
-        if(c.id==='fsaMotor') return; // Futbol Analiz motoru kalsın
+        if(c.id==='fsaMotor') return;
+        if(c.id==='kuponPanel') return; // Kupon Yap paneli kalsin // Futbol Analiz motoru kalsın
         var t=c.textContent||'';
         if(t.indexOf('TEK KALEMDE')>-1) return; // motor kalsın
         if(c.style.display!=='none') c.style.display='none';
