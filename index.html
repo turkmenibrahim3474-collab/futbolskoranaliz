@@ -110,29 +110,16 @@ function fsaAsistanBlokTemizle(){var b=document.getElementById('fsaAsistanBlok')
   </div>
 </div>
 <script>
-let fsaKupon=[];
 function fsaKuponaEkle(ev,dep,oran,secim){
-  if(fsaKupon.find(x=>x.ev==ev&&x.dep==dep)) { showLiveToast('Zaten kuponda ✅'); return; }
-  fsaKupon.push({ev,dep,oran:parseFloat(oran)||1,secim});
-  fsaKuponRender(); showLiveToast('Kupona eklendi 🎫 '+ev+' vs '+dep+' @'+oran);
+  // GERCEK kupon sistemine yazar (kupon + kuponRender) - eski fsaKupon dizisi oluydu, silindi
+  if(typeof kupon==='undefined'){ showLiveToast('Kupon hazir degil'); return; }
+  var mac=ev+' vs '+dep;
+  if(kupon.find(function(x){return x.mac===mac;})){ showLiveToast('Zaten kuponda \u2705'); return; }
+  var m=(typeof maclar!=='undefined') ? maclar.find(function(x){return x.ev==ev&&x.dep==dep;}) : null;
+  kupon.push({mac:mac, secim:secim||'MS1', oran:parseFloat(oran)||1, guven:0, lig:(m&&m.lig)||'', tarih:(m&&m.tarih)||'', saatK:(m&&m.saatK)||''});
+  if(typeof kuponRender==='function') kuponRender();
+  showLiveToast('Kupona eklendi \uD83C\uDFAB '+mac+' @'+oran);
 }
-function fsaKuponCikar(i){ fsaKupon.splice(i,1); fsaKuponRender(); }
-
-function fsaKuponRender(){
-  var list=document.getElementById('fsaKuponList');
-  var cnt=document.getElementById('fsaKuponCount');
-  if(!list) return;
-  cnt.textContent=fsaKupon.length+' maç';
-  if(!fsaKupon.length){ list.innerHTML='Tek kupon var artık. Karttaki <b style="color:#fff">🎫 Kupona Ekle</b> butonuna bas.'; }
-  else{
-    list.innerHTML=fsaKupon.map((k,i)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #1E293B"><span>'+k.ev+' vs '+k.dep+' • <b style="color:#FBBF24">'+k.secim+'</b></span><span>@'+k.oran.toFixed(2)+' <button onclick="fsaKuponCikar('+i+')" style="background:#EF4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;cursor:pointer">✕</button></span></div>').join('');
-  }
-  var toplam=fsaKupon.reduce((a,k)=>a*k.oran,1);
-  document.getElementById('fsaToplamOran').textContent=toplam.toFixed(2);
-  var kasa=parseFloat(document.getElementById('fsaKasa').value)||0;
-  document.getElementById('fsaKazanc').textContent=(kasa*toplam).toFixed(0)+' ₺';
-}
-document.addEventListener('input',function(e){ if(e.target&&e.target.id=='fsaKasa') fsaKuponRender(); });
 
 function fsaStatsRender(){
   try{
