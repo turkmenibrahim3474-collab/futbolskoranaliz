@@ -81,7 +81,7 @@ header{margin:0 12px}
 </style>
 <div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'">✦</div>
 <div id="fsaAsistanPanel" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💜 Asistan <span style="font-size:10px;color:#C084FC">v11</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💜 Asistan <span style="font-size:10px;color:#C084FC">v12</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
   <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">Takımları yaz, formatı düzgün <b style="color:#fff">boş blok</b> hazırlayayım. Oran + bilgiler uydurmam — gerçek blok için <b style="color:#fff">Bana Sor</b>'dan soruyu kopyala — soru artık <b style="color:#fff">20 oran + tüm bilgileri</b> istiyor — soru artık <b style="color:#fff">sadece kod ver</b> diye emrediyor, yazıyla anlatmıyor.</div>
   <div style="display:flex;gap:8px;margin-top:10px"><input id="fsaAsistanEv" placeholder="Ev takımı"><input id="fsaAsistanDep" placeholder="Dep takımı"></div>
   <div style="display:flex;gap:8px"><button class="fsaAsistanBtn" onclick="fsaAsistanBlok()" style="background:linear-gradient(180deg,#A855F7,#6D28D9);color:#fff;margin-top:8px">📋 Blok Oluştur</button><button class="fsaAsistanBtn" onclick="fsaAsistanBlokTemizle()" style="background:linear-gradient(180deg,#475569,#1E293B);color:#fff;margin-top:8px">🧹 Blok Temizle</button></div>
@@ -240,7 +240,7 @@ try{
     }
   }
 }catch(e){}
-function temizMac(m){ if(m){ m.ev=temizIsim(m.ev); m.dep=temizIsim(m.dep); } return m; }
+function fsaEtiketTemizle(v){ if(v==null) return v; var s=String(v).trim(); if(!s) return s; var etik=/^(LİG|TARİH|SAAT|STADYUM|HAVA|HAKEM SARI|HAKEM|H2H|KADRO EV|KADRO DEP|KADRO|EKSİK|FORM EV|FORM DEP)\s*:.*$/i; if(!etik.test(s)) return s; var kalan=s.replace(/^(LİG|TARİH|SAAT|STADYUM|HAVA|HAKEM SARI|HAKEM|H2H|KADRO EV|KADRO DEP|KADRO|EKSİK|FORM EV|FORM DEP)\s*:\s*/i,'').trim(); if(!kalan || kalan.indexOf('• Sarı')===0 || /^(LİG|TARİH|SAAT|STADYUM|HAVA|HAKEM|H2H|KADRO|EKSİK|FORM)\b/i.test(kalan)) return ''; return kalan; } function temizMac(m){ if(m){ m.ev=temizIsim(m.ev); m.dep=temizIsim(m.dep); ['lig','stad','hava','hakem','tarih','saatK','h2h','kadroEv','kadroDep','eksik','formEvTxt','formDepTxt','hakemSari'].forEach(function(f){ if(m[f]!=null) m[f]=fsaEtiketTemizle(m[f]); }); try{ var k=m.ev+'|'+m.dep; if(typeof h2hMap!=='undefined' && h2hMap[k]){ var hh=fsaEtiketTemizle(h2hMap[k]); if(!hh) delete h2hMap[k]; else h2hMap[k]=hh; } if(typeof kadroMap!=='undefined' && kadroMap[k]){ ['ev','dep','eksik'].forEach(function(f){ if(kadroMap[k][f]!=null) kadroMap[k][f]=fsaEtiketTemizle(kadroMap[k][f]); }); } }catch(e){} } return m; }
 
 let filtre='all';
 let stadMap={"Stuttgart":"MHPArena • Stuttgart","Union Berlin":"Stadion An der Alten Försterei • Berlin","Young Boys":"Wankdorf Stadyumu • Bern","Lausanne":"Stade de la Tuilière • Lozan","Beşiktaş":"Tüpraş Stadyumu • İstanbul","Gaziantep":"Gaziantep Stadyumu","Milan":"San Siro • Milano","Torino":"Stadio Olimpico Grande Torino","Galatasaray":"RAMS Park • İstanbul","Trabzonspor":"Papara Park • Trabzon","Leverkusen":"BayArena • Leverkusen","Freiburg":"Europa-Park Stadion • Freiburg","Atalanta":"New Balance Arena (Gewiss Stadium) • Bergamo • 21.300 kişi","Genoa":"Stadio Luigi Ferraris • Genova","Hull City":"MKM Stadium • Hull","Tottenham":"Tottenham Hotspur Stadium • Londra","Tainan":"Tainan Football Field • Tainan","Taipei Tatung":"Taipei Municipal Stadium • Taipei","Benfica":"Estádio da Luz • Lizbon • 65.000 kişi","Braga":"Estádio Municipal de Braga • Braga","Vanspor":"Van Atatürk Stadyumu • Van","Esenler Erokspor":"Esenler Stadyumu • İstanbul","Espanyol":"RCDE Stadium • Cornella • 40.423 kişi","Celta Vigo":"Estadio Balaidos • Vigo"};
@@ -394,7 +394,7 @@ function tekKalemdeEkle(){
     if(!m){ var nums=(mLine.match(/\d+(?:[.,]\d+)?/g)||[]); if(nums.length>=3){ try{ oranSatiriniIsle(ev+' vs '+dep+' '+nums.join(' ')); }catch(e){} m=maclar.find(function(x){return temizIsim(x.ev)===ev && temizIsim(x.dep)===dep;}) || maclar.find(function(x){return ev.toLowerCase().includes(temizIsim(x.ev).toLowerCase());}); } }
     if(!m) return;
     var get=function(re){ var rg=new RegExp(re.source,'gi'); var mm; while((mm=rg.exec(b))!==null){ var v=mm[1].trim(); return v; } return ''; };
-    var lig=get(/L[İI]G:\s*(.+)/i), stad=get(/STADYUM:\s*(.+)/i), hava=get(/HAVA[^:]*:\s*(.+)/i), hakem=get(/HAKEM:\s*(.+)/i), h2h=get(/H2H:\s*(.+)/i), kadroEv=get(/KADRO EV:\s*(.+)/i), kadroDep=get(/KADRO DEP:\s*(.+)/i), eksik=get(/EKS[İI]K[^:]*:\s*(.+)/i), tarih=get(/TAR[İI]H:\s*(.+)/i), saat=get(/SAAT:\s*(.+)/i); formEv=get(/FORM EV:\s*(.+)/i), formDep=get(/FORM DEP:\s*(.+)/i), hakemSari=get(/HAKEM SARI:\s*(.+)/i);
+    var lig=get(/L[İI]G:[ \t]*([^\r\n]*)/i), stad=get(/STADYUM:[ \t]*([^\r\n]*)/i), hava=get(/HAVA[^:]*:[ \t]*([^\r\n]*)/i), hakem=get(/HAKEM:[ \t]*([^\r\n]*)/i), h2h=get(/H2H:[ \t]*([^\r\n]*)/i), kadroEv=get(/KADRO EV:[ \t]*([^\r\n]*)/i), kadroDep=get(/KADRO DEP:[ \t]*([^\r\n]*)/i), eksik=get(/EKS[İI]K[^:]*:[ \t]*([^\r\n]*)/i), tarih=get(/TAR[İI]H:[ \t]*([^\r\n]*)/i), saat=get(/SAAT:[ \t]*([^\r\n]*)/i); formEv=get(/FORM EV:[ \t]*([^\r\n]*)/i), formDep=get(/FORM DEP:[ \t]*([^\r\n]*)/i), hakemSari=get(/HAKEM SARI:[ \t]*([^\r\n]*)/i);
     if(lig) m.lig=temizIsim(lig);
     if(stad) m.stad=temizIsim(stad);
     if(hava) m.hava=temizIsim(hava);
@@ -427,13 +427,13 @@ function bilgiKaydet(){
   let parts=macLine.split(/ vs | - /i);
   let ev=temizIsim(parts[0]||''), dep=temizIsim(parts[1]||'');
   // Extract fields
-  let stad=(txt.match(/STADYUM:\s*(.+)/i)||[])[1]||'';
-  let hava=(txt.match(/HAVA[^:]*:\s*(.+)/i)||[])[1]||'';
-  let hakem=(txt.match(/HAKEM:\s*(.+)/i)||[])[1]||'';
-  let h2h=(txt.match(/H2H:\s*(.+)/i)||[])[1]||'';
-  let kadroEv=(txt.match(/KADRO EV:\s*(.+)/i)||[])[1]||'';
-  let kadroDep=(txt.match(/KADRO DEP:\s*(.+)/i)||[])[1]||'';
-  let eksik=(txt.match(/EKSİK:\s*(.+)/i)||[])[1]||''; let tarih=(txt.match(/TARİH:\s*(.+)/i)||[])[1]||''; let saat=(txt.match(/SAAT:\s*(.+)/i)||[])[1]||'';
+  let stad=(txt.match(/STADYUM:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let hava=(txt.match(/HAVA[^:]*:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let hakem=(txt.match(/HAKEM:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let h2h=(txt.match(/H2H:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let kadroEv=(txt.match(/KADRO EV:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let kadroDep=(txt.match(/KADRO DEP:[ \t]*([^\r\n]*)/i)||[])[1]||'';
+  let eksik=(txt.match(/EKSİK:[ \t]*([^\r\n]*)/i)||[])[1]||''; let tarih=(txt.match(/TARİH:[ \t]*([^\r\n]*)/i)||[])[1]||''; let saat=(txt.match(/SAAT:[ \t]*([^\r\n]*)/i)||[])[1]||'';
   // Find match in maclar or hazirMaclar
   let m=maclar.find(x=>temizIsim(x.ev)===ev && temizIsim(x.dep)===dep) || maclar.find(x=>temizIsim(x.ev).toLowerCase().includes(ev.toLowerCase()));
   if(!m){ showLiveToast('Önce oranı yapıştır, kart oluşsun, sonra bilgiyi yapıştır. Maç bulunamadı: '+ev+' vs '+dep); return; }
@@ -508,7 +508,7 @@ function kartIndir(ev,dep){
   }catch(e){ showLiveToast('Kart oluşturulamadı'); }
 }
 function fsaBugunStr(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();}
-function fsaEskiMi(m){var t=String(m.tarih||'').trim();if(!t||t==='Manuel')return false;return t!==fsaBugunStr();}
+function fsaEskiMi(m){var t=String(m.tarih||'').trim();if(!t||t==='Manuel')return false;if(/^(LİG|TARİH|SAAT|STADYUM|HAVA|HAKEM|H2H|KADRO|EKSİK|FORM)\s*:/i.test(t))return false;return t!==fsaBugunStr();}
 function arsivAcKapa(){var b=document.getElementById('arsivGovde');var ok=document.getElementById('arsivOk');if(!b)return;var acik=b.style.display!=='none';b.style.display=acik?'none':'block';if(ok)ok.textContent=acik?'▶':'▼';}
 function arsivYukariAl(ev,dep){var m=maclar.find(function(x){return x.ev===ev&&x.dep===dep;});if(!m)return;m.tarih=fsaBugunStr();try{var k='fsa_bilgi_'+ev+'|'+dep;var s=localStorage.getItem(k);if(s){var b=JSON.parse(s);b.tarih=fsaBugunStr();localStorage.setItem(k,JSON.stringify(b));}}catch(e){}fsaKaydet();render();showLiveToast(ev+' vs '+dep+' yukarı alındı ⬆');}
 function arsivBosalt(){var eskiler=maclar.filter(fsaEskiMi);if(!eskiler.length){showLiveToast('Arşiv zaten boş 📦');return;}if(!confirm(eskiler.length+' eski kart arşivden silinsin mi?'))return;maclar=maclar.filter(function(m){return !fsaEskiMi(m);});fsaKaydet();render();showLiveToast('Arşiv temizlendi 📦');}
