@@ -849,4 +849,34 @@ document.addEventListener('DOMContentLoaded', function(){
 .card .fsaPiyasaHucreler span{flex:1;max-width:130px;white-space:nowrap;text-align:center;padding:2px 0}
 .card .fsaPiyasaHucreler span+span{border-left:1px solid rgba(255,255,255,.14)}
 </style>
+
+<!-- ASİSTAN BALONU -->
+<style>
+#fsaAsistanBalon{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#C084FC,#7C3AED,#4C1D95);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:99990;box-shadow:0 0 18px rgba(168,85,247,.8),0 0 34px rgba(124,58,237,.5);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none}
+#fsaAsistanBalon:active{cursor:grabbing}
+#fsaAsistanPanel{position:fixed;right:12px;bottom:86px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:linear-gradient(180deg,#12082B,#0A1022);border:2px solid #A855F7;border-radius:18px;padding:14px;z-index:99991;box-shadow:0 0 22px rgba(168,85,247,.55);box-sizing:border-box}
+#fsaAsistanPanel input{width:100%;box-sizing:border-box}
+#fsaAsistanPanel textarea{width:100%;box-sizing:border-box;background:#040614;color:#fff;border:1px solid #2A3550;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}
+.fsaAsistanBtn{width:100%;padding:11px;border:none;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;margin-top:8px}
+</style>
+<div id="fsaAsistanBalon" title="Asistan">✦</div>
+<div id="fsaAsistanPanel" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💜 Asistan</b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
+  <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">Takımları yaz, formatı düzgün <b style="color:#fff">boş blok</b> hazırlayayım. Oran + bilgiler uydurmam — gerçek blok için <b style="color:#fff">Bana Sor</b>'dan soruyu kopyala, ben vereyim.</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="fsaAsistanEv" placeholder="Ev takımı"><input id="fsaAsistanDep" placeholder="Dep takımı"></div>
+  <button class="fsaAsistanBtn" onclick="fsaAsistanBlok()" style="background:linear-gradient(180deg,#A855F7,#6D28D9);color:#fff">📋 Blok Oluştur</button>
+  <textarea id="fsaAsistanBlok" rows="8" readonly placeholder="Blok burada çıkacak..."></textarea>
+  <button class="fsaAsistanBtn" onclick="fsaAsistanMotora()" style="background:linear-gradient(180deg,#22C55E,#15803D);color:#fff">⬇️ Motora Yapıştır</button>
+  <button class="fsaAsistanBtn" onclick="fsaAsistanSor()" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);color:#fff">💜 Bana Sor — Soruyu Kopyala</button>
+  <a href="https://www.meta.ai/" target="_blank" style="display:block;text-align:center;text-decoration:none" class="fsaAsistanBtn" style="background:#1E293B;color:#fff">↗ Meta AI'ı Aç</a>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="fsaAsistanBtn" onclick="try{kuponYap()}catch(e){}" style="background:#B91C1C;color:#fff;margin-top:0">🎫 Kupon Yap</button><button class="fsaAsistanBtn" onclick="try{document.getElementById('fsaMotor').scrollIntoView({behavior:'smooth'})}catch(e){}" style="background:#1E293B;color:#fff;margin-top:0">⬆️ Motora Git</button></div>
+</div>
+<script>
+function fsaAsistanToast(m){try{if(typeof showLiveToast==='function'){showLiveToast(m);return;}}catch(e){}try{alert(m);}catch(e){}}
+function fsaAsistanBlok(){var ev=(document.getElementById('fsaAsistanEv').value||'').trim();var dep=(document.getElementById('fsaAsistanDep').value||'').trim();if(!ev||!dep){fsaAsistanToast('Önce iki takımı da yaz kanka ✍️');return;}var b=ev+' vs '+dep+' 0 0 0\nLİG: \nTARİH: \nSTADYUM: \nHAVA: \nHAKEM: \nH2H: \nKADRO: ';document.getElementById('fsaAsistanBlok').value=b;fsaAsistanToast('Blok hazır 📋 Oranları ben vereyim, Bana Sor'a bas');}
+function fsaAsistanMotora(){var b=(document.getElementById('fsaAsistanBlok').value||'').trim();if(!b){fsaAsistanToast('Önce Blok Oluştur'a bas kanka 📋');return;}var ta=document.getElementById('tekKalem');if(!ta){fsaAsistanToast('Motor bulunamadı');return;}ta.value=b;try{document.getElementById('fsaMotor').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}try{if(typeof fsaYapistir==='function'){fsaYapistir();}}catch(e){}fsaAsistanToast('Blok motora yapıştı ✅');}
+function fsaAsistanSor(){var ev=(document.getElementById('fsaAsistanEv').value||'').trim();var dep=(document.getElementById('fsaAsistanDep').value||'').trim();if(!ev||!dep){fsaAsistanToast('Önce iki takımı da yaz kanka ✍️');return;}var soru=ev+' vs '+dep+' maç bloğu ver: oran + lig + tarih + stadyum + hava + hakem + H2H + kadro';function done(){fsaAsistanToast('Soru kopyalandı 💜 Meta AI'a yapıştır, bloğu vereyim');}try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(soru).then(done).catch(function(){var t=document.createElement('textarea');t.value=soru;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();done();});}else{var t2=document.createElement('textarea');t2.value=soru;document.body.appendChild(t2);t2.select();try{document.execCommand('copy');}catch(e){}t2.remove();done();}}catch(e){done();}}
+(function(){var balon=document.getElementById('fsaAsistanBalon');var panel=document.getElementById('fsaAsistanPanel');if(!balon)return;var sx=0,sy=0,ox=0,oy=0,suruk=false,basladi=false;function konumKaydet(){try{localStorage.setItem('fsaBalonPos',JSON.stringify({l:balon.style.left,t:balon.style.top}));}catch(e){}}try{var kayit=JSON.parse(localStorage.getItem('fsaBalonPos')||'null');if(kayit&&kayit.l&&kayit.t){balon.style.left=kayit.l;balon.style.top=kayit.t;balon.style.right='auto';balon.style.bottom='auto';}}catch(e){}balon.addEventListener('pointerdown',function(e){basladi=true;suruk=false;sx=e.clientX;sy=e.clientY;var r=balon.getBoundingClientRect();ox=r.left;oy=r.top;balon.setPointerCapture(e.pointerId);});balon.addEventListener('pointermove',function(e){if(!basladi)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>10||Math.abs(dy)>10)suruk=true;if(!suruk)return;var nx=Math.min(Math.max(ox+dx,4),window.innerWidth-62);var ny=Math.min(Math.max(oy+dy,4),window.innerHeight-62);balon.style.left=nx+'px';balon.style.top=ny+'px';balon.style.right='auto';balon.style.bottom='auto';});function bitir(e){if(!basladi)return;basladi=false;if(suruk){konumKaydet();return;}panel.style.display=(panel.style.display==='none'||!panel.style.display)?'block':'none';}balon.addEventListener('pointerup',bitir);balon.addEventListener('pointercancel',function(){basladi=false;});})();
+</script>
+
 </body></html>
