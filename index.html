@@ -1272,33 +1272,80 @@ document.addEventListener('DOMContentLoaded', function(){
 <!-- /FSA TUM MACLAR -->
 
 
+<style id="fsaTemaFinal">
+/* V14 - resimdeki buton: gri kutu icinde 2 hap, sol gunduz manzarali, sag gece manzarali */
+#fsaTemaWrap{display:flex !important;justify-content:center !important;padding:6px 12px 2px !important;position:static !important;z-index:10 !important;background:transparent !important}
+#fsaTemaKutu{display:flex !important;gap:8px !important;background:#D9D9D9 !important;border-radius:18px !important;padding:4px 6px !important;width:100% !important;max-width:260px !important;box-sizing:border-box !important}
+#fsaTemaKutu button{flex:1 !important;height:36px !important;border-radius:14px !important;border:2px solid transparent !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important;padding:0 !important;margin:0 !important;width:auto !important}
+#fsaTemaGun{background:linear-gradient(180deg,#FFE9A8 0%,#FFB35C 40%,#2B2A55 100%) !important}
+#fsaTemaGun .fsaTemaBuyuk{font-size:20px !important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4)) !important}
+#fsaTemaGece{background:linear-gradient(180deg,#2A3A8F 0%,#101A4A 55%,#1A0F2E 100%) !important}
+#fsaTemaGece .fsaTemaBuyuk{font-size:18px !important;filter:drop-shadow(0 1px 3px rgba(125,211,252,.8)) !important}
+#fsaTemaKutu button.aktif{border-color:#FF1E3C !important;box-shadow:0 0 10px rgba(255,30,60,.8) !important;transform:scale(1.02) !important}
+#fsaTemaKutu button.pasif{opacity:.65 !important}
+/* GUNDUZ - beyaz degil, temaya uygun sicak bej - EN SONDA, ezilemez */
+html.gunduz, html.gunduz body, body.gunduz{background-color:#EDE6DD !important;background:#EDE6DD !important;color:#1A120B !important}
+body.gunduz #fsaTemaWrap{background:transparent !important}
+body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel{background-color:#FFFDF8 !important;background:#FFFDF8 !important;border-color:#E5DCCB !important;color:#1A120B !important}
+body.gunduz .card *, body.gunduz .fsaTopMac *, body.gunduz #fsa60Panel *{color:#1A120B !important}
+body.gunduz .card span, body.gunduz .fsaTopMac span{color:#5A4A35 !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important}
+body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz div, body.gunduz section, body.gunduz main, body.gunduz header, body.gunduz article{background-color:#FFFDF8 !important;background:#FFFDF8 !important}
+body.gunduz p, body.gunduz span, body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz h4, body.gunduz li, body.gunduz div{color:#1A120B !important}
+body.gunduz button{color:#fff !important}
+body.gunduz #fsaTopBulAra, body.gunduz input, body.gunduz select, body.gunduz textarea{color:#1A120B !important;background:#FFFDF8 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
+body.gunduz #fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
+body.gunduz .card{animation:none !important;transition:none !important;transform:none !important;opacity:1 !important}
+body.gunduz{animation:none !important}
+body.gunduz .fsaTopLigBtn, body.gunduz .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
+#fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
+.fsaTopLigBtn, .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
+body.gunduz header{background:#EDE6DD !important;border-color:#E5DCCB !important}
+body.gunduz header *, body.gunduz #fsaTopBul *{color:#1A120B !important}
+body.gunduz .card, body.gunduz [class*="card"], body.gunduz [class*="Card"]{background:#FFFDF8 !important}
+body.gunduz input, body.gunduz select, body.gunduz textarea{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important}
+body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz h4, body.gunduz b, body.gunduz strong, body.gunduz label{color:#1A120B !important}
+body.gunduz p, body.gunduz span, body.gunduz div{color:#1A120B !important}
+body.gunduz div[style*="070B18"], body.gunduz div[style*="0F172A"], body.gunduz div[style*="0A1022"]{background:#FFFDF8 !important}
+</style>
+<script>
+function fsaTemaUygula(mod){
+  var isGun=(mod==='gunduz');
+  document.documentElement.classList.toggle('gunduz',isGun);
+  document.body.classList.toggle('gunduz',isGun);
+  document.body.style.background=isGun?'#EDE6DD':'';
+  document.body.style.color=isGun?'#1A120B':'';
 
+  document.documentElement.style.background=isGun?'#EDE6DD':'';
+  // V18: tek tek boya yok, sadece CSS
 
+  var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece');
+  if(g&&n){ if(isGun){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } }
+  try{ localStorage.setItem('fsaTema',mod); }catch(e){}
+}
+(function(){ try{ fsaTemaUygula(localStorage.getItem('fsaTema')||'gece'); }catch(e){ fsaTemaUygula('gece'); } })();
+</script>
 
-
-
-
-
-<style id="fsaTemaV21">
-/* V21 TEK TEMA - eski karisik boyamalar silindi, kahverengi yok */
-/* GECE (varsayilan) */
-html, body{background:#070B18 !important}
-#fsaTemaWrap{background:transparent !important}
-#fsaTemaKutu{background:#232323 !important;border:1px solid #333 !important}
-#fsaTemaGun{background:linear-gradient(180deg,#FFE9A8 0%,#FFB35C 45%,#F97316 100%) !important}
-#fsaTemaGece{background:linear-gradient(180deg,#2A3A8F 0%,#101A4A 100%) !important}
-#fsaTemaKutu button{opacity:1 !important}
-#fsaTemaKutu button.aktif{border:2px solid #FF1E3C !important;box-shadow:0 0 10px rgba(255,30,60,.8) !important}
-#fsaTemaKutu button.pasif{opacity:.55 !important;border:2px solid transparent !important;box-shadow:none !important}
-/* GUNDUZ - sadece sayfa zemini bej, kartlar koyu kalir, buton kutusu gri kalir */
+<style id="fsaTemaV19">
+/* V19 - GUNDUZ: cerceve acik bej, kartlar koyu kalir - boyama yok, hayalet yok */
 html.gunduz, html.gunduz body, body.gunduz{background:#EDE6DD !important}
-html.gunduz #fsaTemaWrap{background:transparent !important}
-html.gunduz #fsaTemaKutu{background:#D9D9D9 !important;border-color:#BDBDBD !important}
+body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
+body.gunduz #fsaTopSonuc{color:#5A4A35 !important}
+body.gunduz .card{background:#0F172A !important;color:#fff !important;border-color:#E5DCCB !important;box-shadow:0 6px 20px rgba(100,70,20,.15) !important}
+body.gunduz .card *, body.gunduz .fsaTopMac *{color:#fff !important}
+body.gunduz .fsaTopMac{background:#0F172A !important;color:#fff !important}
+body.gunduz .fsaTopLigBtn{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz .fsaTopLigBtn.aktif{background:#A31621 !important;color:#fff !important}
+</style>
+
+<style id="fsaTemaV20">
+html.gunduz body{background:#EDE6DD !important}
 html.gunduz #fsaTopBul{background:#EDE6DD !important}
-html.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important}
-html.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
-html.gunduz #fsaTopSonuc{color:#5A4A35 !important}
-/* Kartlara dokunma - koyu kalir, kahverengi karisim olmaz */
-html.gunduz .card{background:#0F172A !important}
+html.gunduz #fsaTemaWrap{background:#EDE6DD !important}
 </style>
 </body></html>
