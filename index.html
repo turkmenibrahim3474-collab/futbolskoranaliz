@@ -1356,4 +1356,16 @@ html, body{background:#070B18 !important}
 html.gunduz, body.gunduz, html.gunduz body{background:#070B18 !important}
 </style>
 <script>try{localStorage.setItem('fsaTema','gece');document.documentElement.classList.remove('gunduz');document.body.classList.remove('gunduz');}catch(e){}</script>
+
+<style id="fsaCekmeceV25">
+/* V25 SADECE CEKMECE - renk/tema/logo/karta dokunma yok */
+header{position:static !important}
+#fsaTopBul{position:sticky !important;top:0 !important;z-index:100 !important;background:#070B18 !important}
+#fsaTopBul.kivrildi #fsaTopLigler,#fsaTopBul.kivrildi #fsaTopListe,#fsaTopBul.kivrildi #fsaTopSonuc{display:none !important}
+#fsaTopBul.kivrildi{padding-bottom:10px !important}
+</style>
+<script>
+/* V25 cekmece: asagi kaydirinca ligler kapanir, yukari cikinca acilir */
+(function(){var b=document.getElementById('fsaTopBul');if(!b)return;var son=0;function fsaCekmece(){var y=window.scrollY||document.documentElement.scrollTop||0;if(y>220&&!b.classList.contains('kivrildi')){b.classList.add('kivrildi');var k=document.getElementById('fsaTopKapat');if(k)k.textContent='▼';}else if(y<=80&&b.classList.contains('kivrildi')){b.classList.remove('kivrildi');var k2=document.getElementById('fsaTopKapat');if(k2)k2.textContent='▲';}son=y;}window.addEventListener('scroll',fsaCekmece,{passive:true});window.addEventListener('touchmove',fsaCekmece,{passive:true});var a=document.getElementById('fsaTopBulAra');if(a)a.addEventListener('focus',function(){b.classList.remove('kivrildi');});})();
+</script>
 </body></html>
