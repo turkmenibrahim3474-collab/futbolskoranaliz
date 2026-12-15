@@ -120,6 +120,7 @@ function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gun
 function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz') ? 'gece' : 'gunduz'; fsaTemaUygula(yeni); }
 (function(){ try{ var m=localStorage.getItem('fsaTema')||'gece'; fsaTemaUygula(m); }catch(e){ fsaTemaUygula('gece'); } })();
 </script>
+<div id="fsaModWrap"><div id="fsaModKutu"><button id="fsaModModel" onclick="fsaModSec('model')" aria-label="Model Analizi"><span class="fsaModBuyuk">☀️</span><span class="fsaModEtiket">MODEL</span></button><button id="fsaModPiyasa" onclick="fsaModSec('piyasa')" aria-label="Piyasa Analizi"><span class="fsaModBuyuk">🌙</span><span class="fsaModEtiket">PİYASA</span></button></div><div id="fsaModAciklama">☀️ Model: xG + Form + H2H &nbsp;|&nbsp; 🌙 Piyasa: Oranların dediği</div></div>
 <div id="fsaTopBul">
   <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 MAÇLARI YÜKLE - 60 Dosya</button>
   <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
@@ -1367,5 +1368,33 @@ header{position:static !important}
 <script>
 /* V25 cekmece: asagi kaydirinca ligler kapanir, yukari cikinca acilir */
 (function(){var b=document.getElementById('fsaTopBul');if(!b)return;var son=0;function fsaCekmece(){var y=window.scrollY||document.documentElement.scrollTop||0;if(y>220&&!b.classList.contains('kivrildi')){b.classList.add('kivrildi');var k=document.getElementById('fsaTopKapat');if(k)k.textContent='▼';}else if(y<=80&&b.classList.contains('kivrildi')){b.classList.remove('kivrildi');var k2=document.getElementById('fsaTopKapat');if(k2)k2.textContent='▲';}son=y;}window.addEventListener('scroll',fsaCekmece,{passive:true});window.addEventListener('touchmove',fsaCekmece,{passive:true});var a=document.getElementById('fsaTopBulAra');if(a)a.addEventListener('focus',function(){b.classList.remove('kivrildi');});})();
+</script>
+
+<style id="fsaModV26">
+/* V26 - SADECE Model/Piyasa butonu, cekmece/renk/logo/karta dokunma yok */
+#fsaModWrap{display:flex !important;flex-direction:column !important;align-items:center !important;gap:4px !important;padding:6px 12px 2px !important;position:static !important}
+#fsaModKutu{display:flex !important;gap:8px !important;background:#D9D9D9 !important;border:1px solid #BDBDBD !important;border-radius:18px !important;padding:4px 6px !important;width:100% !important;max-width:260px !important;box-sizing:border-box !important}
+#fsaModKutu button{flex:1 !important;height:36px !important;border-radius:14px !important;border:2px solid transparent !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;cursor:pointer !important;padding:0 !important;margin:0 !important;width:auto !important}
+#fsaModModel{background:linear-gradient(180deg,#FFE9A8 0%,#FFB35C 45%,#F97316 100%) !important}
+#fsaModPiyasa{background:linear-gradient(180deg,#2A3A8F 0%,#101A4A 100%) !important}
+#fsaModKutu button .fsaModBuyuk{font-size:18px !important}
+#fsaModKutu button .fsaModEtiket{font-size:11px !important;font-weight:900 !important;letter-spacing:.5px !important;color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.5) !important}
+#fsaModKutu button.aktif{border-color:#FF1E3C !important;box-shadow:0 0 10px rgba(255,30,60,.8) !important;transform:scale(1.02) !important}
+#fsaModKutu button.pasif{opacity:.6 !important}
+#fsaModAciklama{font-size:11px !important;color:#94A3B8 !important;text-align:center !important}
+.fsaModStrip{margin:0 0 10px !important;padding:8px 10px !important;border-radius:12px !important;font-size:12px !important;line-height:1.5 !important;border:1px solid #1E293B !important;background:#0A1022 !important;color:#E2E8F0 !important}
+.fsaModStrip b{color:#fff !important}
+.fsaModStrip .uyumlu{color:#34D399 !important;font-weight:900 !important}
+.fsaModStrip .uyumsuz{color:#FBBF24 !important;font-weight:900 !important}
+</style>
+<script>
+/* V26 Model / Piyasa - motor ayni, sadece bakis degisiyor */
+window.FSA_MOD = (function(){try{return localStorage.getItem('fsaMod')||'model';}catch(e){return 'model';}})();
+function fsaPiyasaHesap(m){var o1=parseFloat(m.o1)||2.90, ox=parseFloat(m.ox)||3.10, o2=parseFloat(m.o2)||2.60;var i1=1/o1, ix=1/ox, i2=1/o2, tot=i1+ix+i2;return {p1:Math.round(i1/tot*100), px:Math.round(ix/tot*100), p2:Math.round(i2/tot*100), o1:o1, ox:ox, o2:o2};}
+function fsaModSec(mod){window.FSA_MOD=mod;try{localStorage.setItem('fsaMod',mod);}catch(e){}var a=document.getElementById('fsaModModel'), b=document.getElementById('fsaModPiyasa');if(a&&b){if(mod==='model'){a.classList.add('aktif');a.classList.remove('pasif');b.classList.add('pasif');b.classList.remove('aktif');}else{b.classList.add('aktif');b.classList.remove('pasif');a.classList.add('pasif');a.classList.remove('aktif');}}try{if(typeof render==='function')render();}catch(e){}try{fsaModUygulaKartlar();}catch(e){}}
+function fsaModUygulaKartlar(){var kartlar=document.querySelectorAll('.card');if(!kartlar.length)return;var mod=window.FSA_MOD||'model';kartlar.forEach(function(card){try{var txt=card.textContent||'';var m=null;for(var i=0;i<maclar.length;i++){if(txt.indexOf(maclar[i].ev)>-1 && txt.indexOf(maclar[i].dep)>-1){m=maclar[i];break;}}if(!m)return;var eski=card.querySelector('.fsaModStrip');if(eski)eski.remove();var piy=fsaPiyasaHesap(m);var t=null;try{t=hesap(m);}catch(e){}var modelPick='-', modelPct=0;if(t){if(t.ms1>=t.msx&&t.ms1>=t.ms2){modelPick=m.ev;modelPct=t.ms1;}else if(t.msx>=t.ms1&&t.msx>=t.ms2){modelPick='Beraberlik';modelPct=t.msx;}else{modelPick=m.dep;modelPct=t.ms2;}}var piyPick='-', piyPct=0;if(piy.p1>=piy.px&&piy.p1>=piy.p2){piyPick=m.ev;piyPct=piy.p1;}else if(piy.px>=piy.p1&&piy.px>=piy.p2){piyPick='Beraberlik';piyPct=piy.px;}else{piyPick=m.dep;piyPct=piy.p2;}var uyumlu=(modelPick===piyPick);var strip=document.createElement('div');strip.className='fsaModStrip';if(mod==='model'){strip.innerHTML='☀️ <b>MODEL ANALİZİ</b> — Model: <b>'+modelPick+' %'+modelPct+'</b> &nbsp;|&nbsp; Piyasa: '+piyPick+' %'+piyPct+' &nbsp;|&nbsp; '+(uyumlu?'<span class="uyumlu">✅ UYUMLU - Banko</span>':'<span class="uyumsuz">⚠️ UYUŞMUYOR - Dikkat, piyasa başka diyor</span>');}else{strip.innerHTML='🌙 <b>PİYASA ANALİZİ</b> — Piyasa: <b>'+piyPick+' %'+piyPct+'</b> (Oran: '+m.o1+' / '+m.ox+' / '+m.o2+') &nbsp;|&nbsp; Model: '+modelPick+' %'+modelPct+' &nbsp;|&nbsp; '+(uyumlu?'<span class="uyumlu">✅ UYUMLU - Banko</span>':'<span class="uyumsuz">⚠️ UYUŞMUYOR - Piyasa bir şey biliyor olabilir</span>');}card.insertBefore(strip, card.firstChild);}catch(e){}});}
+/* render sonrasina otomatik ekle */
+(function(){if(typeof render==='function' && !window._fsaModRenderSarili){window._fsaModRenderSarili=true;var _r=render;window.render=function(){var res=_r.apply(this,arguments);try{fsaModUygulaKartlar();}catch(e){}return res;};}})();
+document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FSA_MOD||'model');}catch(e){}});
 </script>
 </body></html>
