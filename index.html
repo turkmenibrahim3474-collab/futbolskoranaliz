@@ -114,18 +114,14 @@ header{margin:0 12px}
 .fsaTopMac span{font-size:12px;color:#94A3B8}
 </style>
 <div id="fsaTemaWrap">
-  <button id="fsaTemaBtn" onclick="fsaTemaDegistir()" aria-label="Gece Gündüz değiştir">
-    <span class="fsaTemaIcon fsaAy">🌙</span>
-    <span class="fsaTemaIcon fsaGunes">☀️</span>
-    <span id="fsaTemaTop"></span>
-  </button>
-  <span id="fsaTemaYazi">🌙 Gece Modu</span>
+  <button id="fsaTemaGun" onclick="fsaTemaUygula('gunduz')" aria-label="Gündüz Modu"><span class="fsaTemaGunes">☀️</span><span>Gündüz</span></button>
+  <button id="fsaTemaGece" onclick="fsaTemaUygula('gece')" aria-label="Gece Modu"><span class="fsaTemaAy">🌙</span><span>Gece</span></button>
 </div>
 
 <script>
-function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); var y=document.getElementById('fsaTemaYazi'); if(y) y.textContent = mod==='gunduz' ? '☀️ Gündüz Modu' : '🌙 Gece Modu'; try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
+function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); document.documentElement.classList.toggle('gunduz', mod==='gunduz'); var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece'); if(g&&n){ if(mod==='gunduz'){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } } try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
 function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz') ? 'gece' : 'gunduz'; fsaTemaUygula(yeni); }
-(function(){ try{ var m=localStorage.getItem('fsaTema')||'gece'; fsaTemaUygula(m); }catch(e){} })();
+(function(){ try{ var m=localStorage.getItem('fsaTema')||'gece'; fsaTemaUygula(m); }catch(e){ fsaTemaUygula('gece'); } })();
 </script>
 <div id="fsaTopBul">
   <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 MAÇLARI YÜKLE - 60 Dosya</button>
@@ -1034,26 +1030,27 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 
-/* V12 GECE-GUNDUZ - 2 numara switch, basligin altinda, isikli */
-#fsaTemaWrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 12px 2px;position:sticky;top:0;z-index:60;background:#070B18}
-#fsaTemaBtn{position:relative;width:190px;height:52px;border-radius:99px;border:2px solid #FF1E3C;background:#0A1022;cursor:pointer;box-shadow:0 0 18px rgba(255,30,60,.55), inset 0 0 12px rgba(255,30,60,.25);overflow:hidden;padding:0}
-#fsaTemaBtn .fsaTemaIcon{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;z-index:2}
-#fsaTemaBtn .fsaAy{left:18px}
-#fsaTemaBtn .fsaGunes{right:18px}
-#fsaTemaTop{position:absolute;top:4px;right:5px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #FF6B7A, #D90429);box-shadow:0 0 16px #FF1E3C, 0 0 30px rgba(255,30,60,.7);transition:all .35s cubic-bezier(.6,0,.2,1);z-index:3}
-#fsaTemaYazi{font-size:13px;font-weight:800;color:#FB7185}
-body.gunduz #fsaTemaWrap{background:#F8FAFC}
-body.gunduz #fsaTemaBtn{border-color:#F59E0B;background:#FFF7ED;box-shadow:0 0 18px rgba(245,158,11,.55), inset 0 0 12px rgba(245,158,11,.25)}
-body.gunduz #fsaTemaTop{right:138px;background:radial-gradient(circle at 35% 35%, #FDE68A, #F59E0B);box-shadow:0 0 16px #F59E0B, 0 0 30px rgba(245,158,11,.7)}
-body.gunduz #fsaTemaYazi{color:#D97706}
-/* GUNDUZ MODU - zemin + kartlar */
-body.gunduz{background:#F1F5F9 !important;color:#0F172A !important}
-body.gunduz #fsaTopBul{background:#F8FAFC !important}
-body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel{background:#FFFFFF !important;border-color:#E2E8F0 !important;color:#0F172A !important;box-shadow:0 4px 14px rgba(0,0,0,.06) !important}
-body.gunduz .card b, body.gunduz .fsaTopMac b, body.gunduz h1, body.gunduz h2, body.gunduz h3{color:#0F172A !important}
-body.gunduz .card span, body.gunduz .fsaTopMac span, body.gunduz #fsaTopSonuc{color:#475569 !important}
-body.gunduz #fsaTopBulAra{background:#fff !important;color:#0F172A !important;border-color:#CBD5E1 !important}
-body.gunduz #fsaTopBulAra::placeholder{color:#94A3B8 !important}
+/* V13 GECE-GUNDUZ - attigin resimdeki gibi manzarali 2 hap buton */
+#fsaTemaWrap{display:flex;gap:10px;justify-content:center;padding:12px;position:sticky;top:0;z-index:999;background:#070B18}
+#fsaTemaWrap button{flex:1;max-width:190px;height:56px;border-radius:99px;border:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:900;color:#fff;cursor:pointer;transition:all .25s}
+#fsaTemaGun{background:linear-gradient(180deg,#FFD97A 0%,#FF9A5A 45%,#5A3A5A 100%);box-shadow:inset 0 -12px 18px rgba(0,0,0,.35)}
+#fsaTemaGun .fsaTemaGunes{font-size:28px;filter:drop-shadow(0 0 8px #FFD700)}
+#fsaTemaGece{background:linear-gradient(180deg,#1B2A6B 0%,#0A1030 60%,#1A0F2E 100%);box-shadow:inset 0 -12px 18px rgba(0,0,0,.5)}
+#fsaTemaGece .fsaTemaAy{font-size:26px;filter:drop-shadow(0 0 8px #7DD3FC)}
+#fsaTemaWrap button.aktif{border-color:#FF1E3C;box-shadow:0 0 20px rgba(255,30,60,.8), inset 0 0 12px rgba(255,255,255,.15);transform:scale(1.03)}
+#fsaTemaWrap button.pasif{opacity:.55;filter:grayscale(.3)}
+/* GUNDUZ MODU - BEYAZ DEGIL, temaya uygun sicak bej */
+html.gunduz, html.gunduz body, body.gunduz{background:#EDE6DD !important;color:#1A120B !important}
+body.gunduz #fsaTemaWrap{background:#EDE6DD !important}
+body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz div, body.gunduz section, body.gunduz main{background-color:transparent !important}
+body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel, body.gunduz [class*="kart"], body.gunduz [class*="Kart"]{background:#FFFDF8 !important;border-color:#E5DCCB !important;color:#1A120B !important;box-shadow:0 4px 14px rgba(120,80,20,.08) !important}
+body.gunduz .card b, body.gunduz .fsaTopMac b, body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz strong{color:#1A120B !important}
+body.gunduz .card span, body.gunduz .fsaTopMac span, body.gunduz #fsaTopSonuc, body.gunduz p, body.gunduz li{color:#5A4A35 !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#9A8A70 !important}
+body.gunduz button:not(#fsaTemaGun):not(#fsaTemaGece){filter:none}
+
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 
