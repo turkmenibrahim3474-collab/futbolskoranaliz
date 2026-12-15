@@ -1291,6 +1291,14 @@ body.gunduz .card *, body.gunduz .fsaTopMac *, body.gunduz #fsa60Panel *{color:#
 body.gunduz .card span, body.gunduz .fsaTopMac span{color:#5A4A35 !important}
 body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important}
 body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz header{background:#EDE6DD !important;border-color:#E5DCCB !important}
+body.gunduz header *, body.gunduz #fsaTopBul *{color:#1A120B !important}
+body.gunduz .card, body.gunduz [class*="card"], body.gunduz [class*="Card"]{background:#FFFDF8 !important}
+body.gunduz input, body.gunduz select, body.gunduz textarea{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important}
+body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz h4, body.gunduz b, body.gunduz strong, body.gunduz label{color:#1A120B !important}
+body.gunduz p, body.gunduz span, body.gunduz div{color:#1A120B !important}
+body.gunduz div[style*="070B18"], body.gunduz div[style*="0F172A"], body.gunduz div[style*="0A1022"]{background:#FFFDF8 !important}
 </style>
 <script>
 function fsaTemaUygula(mod){
@@ -1299,6 +1307,9 @@ function fsaTemaUygula(mod){
   document.body.classList.toggle('gunduz', isGun);
   // Direk inline - CSS ezilse bile calissin
   document.body.style.background = isGun ? '#EDE6DD' : '#070B18';
+  try{ var _h=document.querySelector('header'); if(_h) _h.style.background = isGun ? '#EDE6DD' : '#070B18'; }catch(e){}
+  try{ var _top=document.getElementById('fsaTopBul'); if(_top) _top.style.background = isGun ? '#EDE6DD' : '#070B18'; }catch(e){}
+  try{ document.querySelectorAll('.card').forEach(function(c){ c.style.background = isGun ? '#FFFDF8' : ''; c.style.color = isGun ? '#1A120B' : ''; }); }catch(e){}
   document.body.style.color = isGun ? '#1A120B' : '#fff';
   document.documentElement.style.background = isGun ? '#EDE6DD' : '#070B18';
   var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece');
