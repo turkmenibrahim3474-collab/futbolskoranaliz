@@ -592,8 +592,29 @@ function tekKalemdeEkle(){
       || maclar.find(function(x){return temizIsim(x.ev).toLowerCase().includes(ev.toLowerCase()) && temizIsim(x.dep).toLowerCase().includes(dep.toLowerCase().slice(0,4));})
       || maclar.find(function(x){return ev.toLowerCase().includes(temizIsim(x.ev).toLowerCase()) && dep.toLowerCase().includes(temizIsim(x.dep).toLowerCase().slice(0,4));})
       || maclar.find(function(x){return ev.toLowerCase().includes(temizIsim(x.ev).toLowerCase());});
-    if(!m){ var nums=(mLine.match(/\d+(?:[.,]\d+)?/g)||[]); if(nums.length>=3){ try{ oranSatiriniIsle(ev+' vs '+dep+' '+nums.join(' ')); }catch(e){} m=maclar.find(function(x){return temizIsim(x.ev)===ev && temizIsim(x.dep)===dep;}) || maclar.find(function(x){return ev.toLowerCase().includes(temizIsim(x.ev).toLowerCase());}); } }
+    if(!m){ var nums=/\d{1,2}\.\d{1,2}\.\d{4}/.test(mLine)?[]:(mLine.match(/\d+(?:[.,]\d+)?/g)||[]); if(nums.length>=3){ try{ oranSatiriniIsle(ev+' vs '+dep+' '+nums.join(' ')); }catch(e){} m=maclar.find(function(x){return temizIsim(x.ev)===ev && temizIsim(x.dep)===dep;}) || maclar.find(function(x){return ev.toLowerCase().includes(temizIsim(x.ev).toLowerCase());}); } }
     if(!m) return;
+    // V32: Etiketli ORANLAR bloğu - MS1: 1.41 | MSX: 5.45 ... formatını da anla
+    try{
+      var _etiket={};
+      var _re=/([A-Za-z0-9.\u00c7\u00e7\u011e\u011f\u0130\u0131\u00d6\u00f6\u015e\u015f\u00dc\u00fc\-\+ ]+?):\s*(\d+(?:[.,]\d+)?)/g, _mm;
+      while((_mm=_re.exec(b))!==null){ var _k=_mm[1].trim().toUpperCase(), _v=parseFloat(_mm[2].replace(',','.')); _etiket[_k]=_v; }
+      function _al(){ for(var _i=0;_i<arguments.length;_i++){ if(_etiket[arguments[_i]]!=null) return _etiket[arguments[_i]]; } return null; }
+      var _o1=_al('MS1'), _ox=_al('MSX','MSX '), _o2=_al('MS2');
+      var _oust=_al('2.5 \u00dcST','2.5 UST'), _oalt=_al('2.5 ALT');
+      var _kgV=_al('KG VAR'), _kgY=_al('KG YOK');
+      var _o15=_al('1.5 \u00dcST','1.5 UST'), _o35=_al('3.5 \u00dcST','3.5 UST');
+      var _cs1x=_al('1X'), _csx2=_al('X2'), _cs12=_al('12');
+      var _iy1=_al('\u0130Y1','IY1'), _iyx=_al('\u0130YX','IYX'), _iy2=_al('\u0130Y2','IY2');
+      var _hcapM=_al('MS1 HANDIKAP -1.5','MS1 HAND\u0130KAP -1.5'), _hcapP=_al('MS2 HANDIKAP +1.5','MS2 HAND\u0130KAP +1.5');
+      if(_o1!=null) m.o1=_o1; if(_ox!=null) m.ox=_ox; if(_o2!=null) m.o2=_o2;
+      if(_oust!=null) m.oust=_oust; if(_oalt!=null) m.oalt=_oalt;
+      if(_kgV!=null) m.kgVar=_kgV; if(_kgY!=null) m.kgYok=_kgY;
+      if(_o15!=null) m.o15=_o15; if(_o35!=null) m.o35=_o35;
+      if(_cs1x!=null) m.cs1x=_cs1x; if(_csx2!=null) m.csx2=_csx2; if(_cs12!=null) m.cs12=_cs12;
+      if(_iy1!=null) m.iy1=_iy1; if(_iyx!=null) m.iyx=_iyx; if(_iy2!=null) m.iy2=_iy2;
+      if(_hcapM!=null) m.hcapMinus=_hcapM; if(_hcapP!=null) m.hcapPlus=_hcapP;
+    }catch(e){}
     var get=function(re){ var rg=new RegExp(re.source,'gi'); var mm; while((mm=rg.exec(b))!==null){ var v=mm[1].trim(); return v; } return ''; };
     var lig=get(/L[İI]G:[ \t]*([^\r\n]*)/i), stad=get(/STADYUM:[ \t]*([^\r\n]*)/i), hava=get(/HAVA[^:]*:[ \t]*([^\r\n]*)/i), hakem=get(/HAKEM:[ \t]*([^\r\n]*)/i), h2h=get(/H2H:[ \t]*([^\r\n]*)/i), kadroEv=get(/KADRO EV:[ \t]*([^\r\n]*)/i), kadroDep=get(/KADRO DEP:[ \t]*([^\r\n]*)/i), eksik=get(/EKS[İI]K[^:]*:[ \t]*([^\r\n]*)/i), tarih=get(/TAR[İI]H:[ \t]*([^\r\n]*)/i), saat=get(/SAAT:[ \t]*([^\r\n]*)/i); formEv=get(/FORM EV:[ \t]*([^\r\n]*)/i), formDep=get(/FORM DEP:[ \t]*([^\r\n]*)/i), hakemSari=get(/HAKEM SARI:[ \t]*([^\r\n]*)/i);
     if(lig) m.lig=temizIsim(lig);
