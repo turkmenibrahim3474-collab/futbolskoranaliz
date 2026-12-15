@@ -113,10 +113,7 @@ header{margin:0 12px}
 .fsaTopMac b{color:#fff;font-size:14px}
 .fsaTopMac span{font-size:12px;color:#94A3B8}
 </style>
-<div id="fsaTemaWrap">
-  <button id="fsaTemaGun" onclick="fsaTemaUygula('gunduz')" aria-label="Gündüz Modu"><span class="fsaTemaGunes">☀️</span><span>Gündüz</span></button>
-  <button id="fsaTemaGece" onclick="fsaTemaUygula('gece')" aria-label="Gece Modu"><span class="fsaTemaAy">🌙</span><span>Gece</span></button>
-</div>
+<div id="fsaTemaWrap"><div id="fsaTemaKutu"><button id="fsaTemaGun" onclick="fsaTemaUygula('gunduz')" aria-label="Gündüz"><span class="fsaTemaBuyuk">☀️</span></button><button id="fsaTemaGece" onclick="fsaTemaUygula('gece')" aria-label="Gece"><span class="fsaTemaBuyuk">🌙</span></button></div></div>
 
 <script>
 function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); document.documentElement.classList.toggle('gunduz', mod==='gunduz'); var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece'); if(g&&n){ if(mod==='gunduz'){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } } try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
@@ -1030,26 +1027,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 
-/* V13 GECE-GUNDUZ - attigin resimdeki gibi manzarali 2 hap buton */
-#fsaTemaWrap{display:flex;gap:10px;justify-content:center;padding:12px;position:sticky;top:0;z-index:999;background:#070B18}
-#fsaTemaWrap button{flex:1;max-width:190px;height:56px;border-radius:99px;border:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:900;color:#fff;cursor:pointer;transition:all .25s}
-#fsaTemaGun{background:linear-gradient(180deg,#FFD97A 0%,#FF9A5A 45%,#5A3A5A 100%);box-shadow:inset 0 -12px 18px rgba(0,0,0,.35)}
-#fsaTemaGun .fsaTemaGunes{font-size:28px;filter:drop-shadow(0 0 8px #FFD700)}
-#fsaTemaGece{background:linear-gradient(180deg,#1B2A6B 0%,#0A1030 60%,#1A0F2E 100%);box-shadow:inset 0 -12px 18px rgba(0,0,0,.5)}
-#fsaTemaGece .fsaTemaAy{font-size:26px;filter:drop-shadow(0 0 8px #7DD3FC)}
-#fsaTemaWrap button.aktif{border-color:#FF1E3C;box-shadow:0 0 20px rgba(255,30,60,.8), inset 0 0 12px rgba(255,255,255,.15);transform:scale(1.03)}
-#fsaTemaWrap button.pasif{opacity:.55;filter:grayscale(.3)}
-/* GUNDUZ MODU - BEYAZ DEGIL, temaya uygun sicak bej */
-html.gunduz, html.gunduz body, body.gunduz{background:#EDE6DD !important;color:#1A120B !important}
-body.gunduz #fsaTemaWrap{background:#EDE6DD !important}
-body.gunduz #fsaTopBul{background:#EDE6DD !important}
-body.gunduz div, body.gunduz section, body.gunduz main{background-color:transparent !important}
-body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel, body.gunduz [class*="kart"], body.gunduz [class*="Kart"]{background:#FFFDF8 !important;border-color:#E5DCCB !important;color:#1A120B !important;box-shadow:0 4px 14px rgba(120,80,20,.08) !important}
-body.gunduz .card b, body.gunduz .fsaTopMac b, body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz strong{color:#1A120B !important}
-body.gunduz .card span, body.gunduz .fsaTopMac span, body.gunduz #fsaTopSonuc, body.gunduz p, body.gunduz li{color:#5A4A35 !important}
-body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
-body.gunduz #fsaTopBulAra::placeholder{color:#9A8A70 !important}
-body.gunduz button:not(#fsaTemaGun):not(#fsaTemaGece){filter:none}
+/* V14 tema CSS en sonda - fsaTemaFinal */
 
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
@@ -1293,4 +1271,41 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 <!-- /FSA TUM MACLAR -->
 
+
+<style id="fsaTemaFinal">
+/* V14 - resimdeki buton: gri kutu icinde 2 hap, sol gunduz manzarali, sag gece manzarali */
+#fsaTemaWrap{display:flex !important;justify-content:center !important;padding:12px 12px 4px !important;position:sticky !important;top:0 !important;z-index:999 !important;background:transparent !important}
+#fsaTemaKutu{display:flex !important;gap:12px !important;background:#D9D9D9 !important;border-radius:24px !important;padding:10px 12px !important;width:100% !important;max-width:420px !important;box-sizing:border-box !important}
+#fsaTemaKutu button{flex:1 !important;height:64px !important;border-radius:22px !important;border:3px solid transparent !important;display:flex !important;align-items:center !important;justify-content:center !important;cursor:pointer !important;padding:0 !important;margin:0 !important;width:auto !important}
+#fsaTemaGun{background:linear-gradient(180deg,#FFE9A8 0%,#FFB35C 40%,#2B2A55 100%) !important}
+#fsaTemaGun .fsaTemaBuyuk{font-size:38px !important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4)) !important}
+#fsaTemaGece{background:linear-gradient(180deg,#2A3A8F 0%,#101A4A 55%,#1A0F2E 100%) !important}
+#fsaTemaGece .fsaTemaBuyuk{font-size:34px !important;filter:drop-shadow(0 2px 6px rgba(125,211,252,.8)) !important}
+#fsaTemaKutu button.aktif{border-color:#FF1E3C !important;box-shadow:0 0 18px rgba(255,30,60,.9) !important;transform:scale(1.02) !important}
+#fsaTemaKutu button.pasif{opacity:.65 !important}
+/* GUNDUZ - beyaz degil, temaya uygun sicak bej - EN SONDA, ezilemez */
+html.gunduz, html.gunduz body, body.gunduz{background-color:#EDE6DD !important;background:#EDE6DD !important;color:#1A120B !important}
+body.gunduz #fsaTemaWrap{background:transparent !important}
+body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel{background-color:#FFFDF8 !important;background:#FFFDF8 !important;border-color:#E5DCCB !important;color:#1A120B !important}
+body.gunduz .card *, body.gunduz .fsaTopMac *, body.gunduz #fsa60Panel *{color:#1A120B !important}
+body.gunduz .card span, body.gunduz .fsaTopMac span{color:#5A4A35 !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important}
+body.gunduz #fsaTopBul{background:#EDE6DD !important}
+</style>
+<script>
+function fsaTemaUygula(mod){
+  var isGun = (mod==='gunduz');
+  document.documentElement.classList.toggle('gunduz', isGun);
+  document.body.classList.toggle('gunduz', isGun);
+  // Direk inline - CSS ezilse bile calissin
+  document.body.style.background = isGun ? '#EDE6DD' : '#070B18';
+  document.body.style.color = isGun ? '#1A120B' : '#fff';
+  document.documentElement.style.background = isGun ? '#EDE6DD' : '#070B18';
+  var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece');
+  if(g&&n){ if(isGun){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } }
+  try{ localStorage.setItem('fsaTema', mod); }catch(e){}
+  try{ if(typeof showLiveToast==='function') showLiveToast(isGun ? '☀️ Gündüz Modu' : '🌙 Gece Modu'); }catch(e){}
+}
+(function(){ try{ fsaTemaUygula(localStorage.getItem('fsaTema')||'gece'); }catch(e){ fsaTemaUygula('gece'); } })();
+</script>
 </body></html>
