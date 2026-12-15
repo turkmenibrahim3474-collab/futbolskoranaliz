@@ -1328,4 +1328,18 @@ function fsaTemaUygula(mod){
 }
 (function(){ try{ fsaTemaUygula(localStorage.getItem('fsaTema')||'gece'); }catch(e){ fsaTemaUygula('gece'); } })();
 </script>
+
+<style id="fsaTemaV19">
+/* V19 - GUNDUZ: cerceve acik bej, kartlar koyu kalir - boyama yok, hayalet yok */
+html.gunduz, html.gunduz body, body.gunduz{background:#EDE6DD !important}
+body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
+body.gunduz #fsaTopSonuc{color:#5A4A35 !important}
+body.gunduz .card{background:#0F172A !important;color:#fff !important;border-color:#E5DCCB !important;box-shadow:0 6px 20px rgba(100,70,20,.15) !important}
+body.gunduz .card *, body.gunduz .fsaTopMac *{color:#fff !important}
+body.gunduz .fsaTopMac{background:#0F172A !important;color:#fff !important}
+body.gunduz .fsaTopLigBtn{background:#FFFDF8 !important;color:#1A120B !important;border-color:#D8CBB6 !important}
+body.gunduz .fsaTopLigBtn.aktif{background:#A31621 !important;color:#fff !important}
+</style>
 </body></html>
