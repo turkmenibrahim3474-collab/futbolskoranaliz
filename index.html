@@ -1,6 +1,6 @@
 <!-- FSA-YENI-V8-ARA-FILTRE-BUTON-GIZLI-YENILEMESIZ-KART-OTOMATIK-TOP-YENILE-TOP-YUKLE-15ARALIK-2026 -->
 <!-- FSA-YENI-V8-ARA-FILTRE-BUTON-GIZLI-YENILEMESIZ-KART-OTOMATIK-TOP-YENILE-TOP-YUKLE-15ARALIK-2026 -->
-<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - YENİ V9</title>
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FutbolSkorAnaliz - YENİ V10</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070B18">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,15 +94,25 @@ header{margin:0 12px}
 .fsaTopLigBtn.aktif{background:#A31621;border-color:#FB7185;color:#fff}
 .fsaTopGunBtn{flex-shrink:0;padding:7px 12px;border-radius:99px;border:1px solid #EAB308;background:#1A1505;color:#FDE68A;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .fsaTopGunBtn.aktif{background:#EAB308;color:#000}
+/* V10 PRO ARAMA - sadece gorunum, motora/karta dokunulmedi */
+#fsaTopBul{padding:14px 12px 4px}
+#fsaTopBulAra{width:100%;box-sizing:border-box;padding:15px 18px 15px 48px;border-radius:99px;border:1.5px solid #2A3A5E;background:#0F172A;color:#fff;font-size:15px;font-weight:600;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:18px center}
+#fsaTopBulAra::placeholder{color:#94A3B8}
+#fsaTopBulAra:focus{border-color:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+#fsaTopLigler{display:flex;gap:8px;overflow-x:auto;flex-wrap:wrap;padding:12px 2px 4px;scrollbar-width:none}
+#fsaTopLigler::-webkit-scrollbar{display:none}
+#fsaTopLigBtn.aktif{background:linear-gradient(180deg,#DC2626,#991B1B)!important;border-color:#FB7185!important;color:#fff!important;box-shadow:0 6px 18px rgba(220,38,38,.35)}
+#fsaTopSonuc{margin-top:10px;font-size:13px;color:#94A3B8;text-align:center;font-weight:600}
+#fsaTopListe{max-height:340px;overflow:auto;padding-bottom:6px}
+.fsaTopMac{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#0F172A;border:1px solid #1E293B;border-radius:16px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.fsaTopMac:hover{border-color:#A31621;box-shadow:0 4px 16px rgba(163,22,33,.25)}
+.fsaTopMac b{color:#fff;font-size:14px}
+.fsaTopMac span{font-size:12px;color:#94A3B8}
 #fsaTopSonuc{margin-top:8px;font-size:12px;color:#8AA0C7}
-#fsaTopListe{max-height:280px;overflow:auto}
-.fsaTopMac{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#0F172A;border:1px solid #1E293B;border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer}
-.fsaTopMac:hover{border-color:#38BDF8}
-.fsaTopMac b{color:#fff;font-size:13px}
-.fsaTopMac span{font-size:11.5px;color:#94A3B8}
+
 </style>
 <div id="fsaTopBul">
-  <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 YENI V9 - MACLARI YUKLE - 60 Dosya</button>
+  <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 MAÇLARI YÜKLE - 60 Dosya</button>
   <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
   <div id="fsaTopLigler">
     <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
@@ -115,7 +125,7 @@ header{margin:0 12px}
     <button class="fsaTopGunBtn" data-gun="bugun" onclick="fsaTopGunSec(this)">📅 Bugün</button>
     <button class="fsaTopGunBtn" data-gun="yarin" onclick="fsaTopGunSec(this)">📅 Yarın</button>
   </div>
-  <div id="fsaTopSonuc">En üstten ara, maça tıkla → karta bağlanır. 60 dosya ekli.</div>
+  <div id="fsaTopSonuc">11134 maç yüklendi — şimdi takım yaz</div>
   <div id="fsaTopListe"></div>
 </div>
 <script id="fsaTopBulJs">
@@ -156,10 +166,10 @@ function fsaTopCiz(){
   // Eğer henüz yüklenmediyse, kullanıcıyı yönlendir
   if(!arr.length){
     if(q.length>=2 || lig || gun){
-      sonuc.textContent="En üstteki kırmızı 'YENI V9 - MACLARI YUKLE' butonuna bas kanka, 2 sn bekle, sonra ara.";
+      sonuc.textContent="En üstteki kırmızı 'YENI V10 - MACLARI YUKLE' butonuna bas kanka, 2 sn bekle, sonra ara.";
       el.innerHTML="";
     } else {
-      sonuc.textContent="En üstten ara, maça tıkla → karta bağlanır. 60 dosya ekli.";
+      sonuc.textContent="11134 maç yüklendi — şimdi takım yaz";
       el.innerHTML="";
     }
     return;
