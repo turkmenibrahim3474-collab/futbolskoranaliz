@@ -112,9 +112,21 @@ header{margin:0 12px}
 .fsaTopMac:hover{border-color:#A31621;box-shadow:0 4px 16px rgba(163,22,33,.25)}
 .fsaTopMac b{color:#fff;font-size:14px}
 .fsaTopMac span{font-size:12px;color:#94A3B8}
-#fsaTopSonuc{margin-top:8px;font-size:12px;color:#8AA0C7}
-
 </style>
+<div id="fsaTemaWrap">
+  <button id="fsaTemaBtn" onclick="fsaTemaDegistir()" aria-label="Gece Gündüz değiştir">
+    <span class="fsaTemaIcon fsaAy">🌙</span>
+    <span class="fsaTemaIcon fsaGunes">☀️</span>
+    <span id="fsaTemaTop"></span>
+  </button>
+  <span id="fsaTemaYazi">🌙 Gece Modu</span>
+</div>
+
+<script>
+function fsaTemaUygula(mod){ document.body.classList.toggle('gunduz', mod==='gunduz'); var y=document.getElementById('fsaTemaYazi'); if(y) y.textContent = mod==='gunduz' ? '☀️ Gündüz Modu' : '🌙 Gece Modu'; try{ localStorage.setItem('fsaTema', mod); }catch(e){} }
+function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz') ? 'gece' : 'gunduz'; fsaTemaUygula(yeni); }
+(function(){ try{ var m=localStorage.getItem('fsaTema')||'gece'; fsaTemaUygula(m); }catch(e){} })();
+</script>
 <div id="fsaTopBul">
   <button onclick="fsaTopYukleTik()" id="fsaTopYukleBtn" style="width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#DC2626,#991B1B);color:#fff;font-weight:900;font-size:15px;margin-bottom:8px;cursor:pointer">📥 MAÇLARI YÜKLE - 60 Dosya</button>
   <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
@@ -1021,6 +1033,28 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 
+
+/* V12 GECE-GUNDUZ - 2 numara switch, basligin altinda, isikli */
+#fsaTemaWrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 12px 2px;position:sticky;top:0;z-index:60;background:#070B18}
+#fsaTemaBtn{position:relative;width:190px;height:52px;border-radius:99px;border:2px solid #FF1E3C;background:#0A1022;cursor:pointer;box-shadow:0 0 18px rgba(255,30,60,.55), inset 0 0 12px rgba(255,30,60,.25);overflow:hidden;padding:0}
+#fsaTemaBtn .fsaTemaIcon{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;z-index:2}
+#fsaTemaBtn .fsaAy{left:18px}
+#fsaTemaBtn .fsaGunes{right:18px}
+#fsaTemaTop{position:absolute;top:4px;right:5px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #FF6B7A, #D90429);box-shadow:0 0 16px #FF1E3C, 0 0 30px rgba(255,30,60,.7);transition:all .35s cubic-bezier(.6,0,.2,1);z-index:3}
+#fsaTemaYazi{font-size:13px;font-weight:800;color:#FB7185}
+body.gunduz #fsaTemaWrap{background:#F8FAFC}
+body.gunduz #fsaTemaBtn{border-color:#F59E0B;background:#FFF7ED;box-shadow:0 0 18px rgba(245,158,11,.55), inset 0 0 12px rgba(245,158,11,.25)}
+body.gunduz #fsaTemaTop{right:138px;background:radial-gradient(circle at 35% 35%, #FDE68A, #F59E0B);box-shadow:0 0 16px #F59E0B, 0 0 30px rgba(245,158,11,.7)}
+body.gunduz #fsaTemaYazi{color:#D97706}
+/* GUNDUZ MODU - zemin + kartlar */
+body.gunduz{background:#F1F5F9 !important;color:#0F172A !important}
+body.gunduz #fsaTopBul{background:#F8FAFC !important}
+body.gunduz .card, body.gunduz .fsaTopMac, body.gunduz #fsa60Panel{background:#FFFFFF !important;border-color:#E2E8F0 !important;color:#0F172A !important;box-shadow:0 4px 14px rgba(0,0,0,.06) !important}
+body.gunduz .card b, body.gunduz .fsaTopMac b, body.gunduz h1, body.gunduz h2, body.gunduz h3{color:#0F172A !important}
+body.gunduz .card span, body.gunduz .fsaTopMac span, body.gunduz #fsaTopSonuc{color:#475569 !important}
+body.gunduz #fsaTopBulAra{background:#fff !important;color:#0F172A !important;border-color:#CBD5E1 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#94A3B8 !important}
+</style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 
 <!-- FSA 60 DOSYA VERI KATMANI - Orijinal karta / motora dokunulmadı, sadece eklendi -->
