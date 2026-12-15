@@ -1291,6 +1291,15 @@ body.gunduz .card *, body.gunduz .fsaTopMac *, body.gunduz #fsa60Panel *{color:#
 body.gunduz .card span, body.gunduz .fsaTopMac span{color:#5A4A35 !important}
 body.gunduz #fsaTopBulAra{background:#FFFDF8 !important;color:#1A120B !important}
 body.gunduz #fsaTopBul{background:#EDE6DD !important}
+body.gunduz div, body.gunduz section, body.gunduz main, body.gunduz header, body.gunduz article{background-color:#FFFDF8 !important;background:#FFFDF8 !important}
+body.gunduz p, body.gunduz span, body.gunduz h1, body.gunduz h2, body.gunduz h3, body.gunduz h4, body.gunduz li, body.gunduz div{color:#1A120B !important}
+body.gunduz button{color:#fff !important}
+body.gunduz #fsaTopBulAra, body.gunduz input, body.gunduz select, body.gunduz textarea{color:#1A120B !important;background:#FFFDF8 !important}
+body.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
+body.gunduz #fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
+body.gunduz .fsaTopLigBtn, body.gunduz .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
+#fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
+.fsaTopLigBtn, .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
 body.gunduz header{background:#EDE6DD !important;border-color:#E5DCCB !important}
 body.gunduz header *, body.gunduz #fsaTopBul *{color:#1A120B !important}
 body.gunduz .card, body.gunduz [class*="card"], body.gunduz [class*="Card"]{background:#FFFDF8 !important}
@@ -1307,6 +1316,7 @@ function fsaTemaUygula(mod){
   document.body.classList.toggle('gunduz',isGun);
   document.body.style.background=isGun?'#EDE6DD':'';
   document.body.style.color=isGun?'#1A120B':'';
+  try{ document.querySelectorAll('p,span,h1,h2,h3,h4,li,div').forEach(function(el){ if(el.closest && el.closest('#fsaTemaWrap')) return; if(el.closest && el.closest('button')) return; if(el.tagName==='BUTTON') return; if(isGun) el.style.color='#1A120B'; else if(el.style.color==='#1A120B') el.style.color=''; }); }catch(e){}
   document.documentElement.style.background=isGun?'#EDE6DD':'';
   try{
     document.querySelectorAll('div,section,main,header,article').forEach(function(el){
