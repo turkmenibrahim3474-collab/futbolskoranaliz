@@ -95,7 +95,11 @@ header{margin:0 12px}
 .fsaTopGunBtn{flex-shrink:0;padding:7px 12px;border-radius:99px;border:1px solid #EAB308;background:#1A1505;color:#FDE68A;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .fsaTopGunBtn.aktif{background:#EAB308;color:#000}
 /* V10 PRO ARAMA - sadece gorunum, motora/karta dokunulmedi */
-#fsaTopBul{padding:14px 12px 4px}
+#fsaTopBul{padding:14px 12px 4px;position:sticky;top:0;z-index:50;background:#070B18}
+#fsaTopKapat{width:100%;background:#0F172A;border:1px solid #1E293B;color:#94A3B8;border-radius:99px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;margin-top:8px;display:none}
+#fsaTopBul.kivrildi #fsaTopLigler,#fsaTopBul.kivrildi #fsaTopListe,#fsaTopBul.kivrildi #fsaTopSonuc{display:none}
+#fsaTopBul.kivrildi #fsaTopKapat{display:block}
+#fsaTopBul.kivrildi #fsaTopBulAra{padding:10px 16px 10px 40px;font-size:13px}
 #fsaTopBulAra{width:100%;box-sizing:border-box;padding:15px 18px 15px 48px;border-radius:99px;border:1.5px solid #2A3A5E;background:#0F172A;color:#fff;font-size:15px;font-weight:600;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:18px center}
 #fsaTopBulAra::placeholder{color:#94A3B8}
 #fsaTopBulAra:focus{border-color:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
@@ -117,17 +121,21 @@ header{margin:0 12px}
   <div id="fsaTopLigler">
     <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
     <button class="fsaTopLigBtn" data-lig="T1" onclick="fsaTopLigSec(this,'T1')">🇹🇷 Süper Lig</button>
-    <button class="fsaTopLigBtn" data-lig="E0" onclick="fsaTopLigSec(this,'E0')">🏴󐁧󐁢󐁥󐁮󐁧󐁿 Premier League</button>
+    <button class="fsaTopLigBtn" data-lig="E0" onclick="fsaTopLigSec(this,'E0')">🇬🇧 Premier League</button>
     <button class="fsaTopLigBtn" data-lig="SP1" onclick="fsaTopLigSec(this,'SP1')">🇪🇸 La Liga</button>
     <button class="fsaTopLigBtn" data-lig="D1" onclick="fsaTopLigSec(this,'D1')">🇩🇪 Bundesliga</button>
-    <button class="fsaTopLigBtn" data-lig="I1" onclick="fsaTopLigSec(this,'I1')">🇮🇹 Serie A</button>
-    <button class="fsaTopLigBtn" data-lig="F1" onclick="fsaTopLigSec(this,'F1')">🇫🇷 Ligue 1</button>
     <button class="fsaTopGunBtn" data-gun="bugun" onclick="fsaTopGunSec(this)">📅 Bugün</button>
     <button class="fsaTopGunBtn" data-gun="yarin" onclick="fsaTopGunSec(this)">📅 Yarın</button>
   </div>
-  <div id="fsaTopSonuc">11134 maç yüklendi — şimdi takım yaz</div>
+  <div id="fsaTopSonuc">11134 maç yüklendi — 4 büyük lig — şimdi takım yaz</div>
   <div id="fsaTopListe"></div>
+  <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🔍 Maç Ara ▼ — listeyi aç</button>
 </div>
+<script>
+function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
+window.addEventListener('scroll', function(){ var b=document.getElementById('fsaTopBul'); if(!b) return; if(window.scrollY>220 && !b.classList.contains('kivrildi')){ b.classList.add('kivrildi'); document.getElementById('fsaTopKapat').textContent='🔍 Maç Ara ▼ — listeyi aç'; } }, {passive:true});
+document.getElementById('fsaTopBulAra').addEventListener('focus', function(){ var b=document.getElementById('fsaTopBul'); b.classList.remove('kivrildi'); });
+</script>
 <script id="fsaTopBulJs">
 window.FSA_TOP_LIG = "";
 window.FSA_TOP_GUN = "";
@@ -169,7 +177,7 @@ function fsaTopCiz(){
       sonuc.textContent="En üstteki kırmızı 'YENI V10 - MACLARI YUKLE' butonuna bas kanka, 2 sn bekle, sonra ara.";
       el.innerHTML="";
     } else {
-      sonuc.textContent="11134 maç yüklendi — şimdi takım yaz";
+      sonuc.textContent="11134 maç yüklendi — 4 büyük lig — şimdi takım yaz";
       el.innerHTML="";
     }
     return;
