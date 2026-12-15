@@ -878,4 +878,206 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+
+<!-- FSA 60 DOSYA VERI KATMANI - Orijinal karta / motora dokunulmadı, sadece eklendi -->
+<style id="fsa60Css">
+#fsa60Panel{margin:14px 12px 0;background:#0A1022;border:1px solid #16203A;border-radius:18px;padding:14px}
+#fsa60Panel h3{margin:0 0 8px;font-size:16px}
+#fsa60Panel .fsa60Row{display:flex;gap:8px;flex-wrap:wrap}
+#fsa60Panel select{flex:1;min-width:140px}
+#fsa60Panel .fsa60Info{font-size:12px;color:#8AA0C7;margin-top:8px;line-height:1.5}
+#fsa60Badge{display:inline-block;background:#1A0A14;border:1px solid #A31621;color:#fff;padding:4px 10px;border-radius:99px;font-size:12px}
+#fsa60Badge b{color:#FB7185}
+#fsa60Liste{max-height:220px;overflow:auto;margin-top:10px;font-size:12px;line-height:1.6;color:#CBD5E1}
+#fsa60Liste b{color:#fff}
+</style>
+<div id="fsa60Panel">
+  <h3>📂 60 Dosya Veri Havuzu <span id="fsa60Badge"><b>60</b> dosya ekli</span></h3>
+  <div class="fsa60Row">
+    <select id="fsa60Lig"></select>
+    <select id="fsa60Sezon"><option value="0">Sezon: Dosya ( .csv )</option><option value="1">Sezon: -1 Dosya ( -1.csv )</option></select>
+  </div>
+  <div class="fsa60Row" style="margin-top:8px">
+    <button id="fsa60SecBtn" onclick="fsa60Sec()" style="width:auto;padding:10px 16px">Seçimi Göster</button>
+    <button onclick="fsa60TumunuGoster()" style="width:auto;padding:10px 16px;background:#1E293B">Tüm Listeyi Göster</button>
+  </div>
+  <div id="fsa60Info" class="fsa60Info">Lig + sezon seç, dosya adını gör. Aynı isimli ama farklı maç kayıtları ayrı sayılıyor — örn: E0 ile E0-1 farklı sezon, karışmıyor.</div>
+  <div id="fsa60Liste"></div>
+</div>
+<script id="fsa60Js">
+window.FSA60_FILES = ["E0.csv", "E0-1.csv", "E1.csv", "E1-1.csv", "E2.csv", "E2-1.csv", "E3.csv", "E3-1.csv", "EC.csv", "EC-1.csv", "T1.csv", "T1-1.csv", "SC0.csv", "SC0-1.csv", "SC1.csv", "SC1-1.csv", "SC2.csv", "SC2-1.csv", "SC3.csv", "SC3-1.csv", "SP1.csv", "SP1-1.csv", "SP2.csv", "SP2-1.csv", "I1.csv", "I1-1.csv", "I2.csv", "I2-1.csv", "D1.csv", "D1-1.csv", "D2.csv", "D2-1.csv", "B1.csv", "B1-1.csv", "N1.csv", "N1-1.csv", "F1.csv", "F1-1.csv", "F2.csv", "F2-1.csv", "P1.csv", "P1-1.csv", "G1.csv", "G1-1.csv", "ARG.csv", "AUT.csv", "BRA.csv", "CHN.csv", "DNK.csv", "FIN.csv", "IRL.csv", "JPN.csv", "MEX.csv", "NOR.csv", "POL.csv", "ROU.csv", "RUS.csv", "SWE.csv", "SWZ.csv", "USA.csv"];
+window.FSA60_LIG = {"E0": "Premier League", "E1": "Championship", "E2": "League One", "E3": "League Two", "EC": "Conference", "T1": "Süper Lig", "SC0": "İskoçya Premiership", "SC1": "İskoçya Championship", "SC2": "İskoçya League One", "SC3": "İskoçya League Two", "SP1": "La Liga", "SP2": "La Liga 2", "I1": "Serie A", "I2": "Serie B", "D1": "Bundesliga", "D2": "2. Bundesliga", "B1": "Belçika Pro League", "N1": "Eredivisie", "F1": "Ligue 1", "F2": "Ligue 2", "P1": "Portekiz Primeira", "G1": "Yunanistan Super League", "ARG": "Arjantin", "AUT": "Avusturya", "BRA": "Brezilya", "CHN": "Çin", "DNK": "Danimarka", "FIN": "Finlandiya", "IRL": "İrlanda", "JPN": "Japonya", "MEX": "Meksika", "NOR": "Norveç", "POL": "Polonya", "ROU": "Romanya", "RUS": "Rusya", "SWE": "İsveç", "SWZ": "İsviçre", "USA": "MLS"};
+function fsa60DosyaAdi(lig, sezon){
+  // sezon 0 = "X.csv", 1 = "X-1.csv"
+  return lig + (sezon==1 ? "-1.csv" : ".csv");
+}
+function fsa60Init(){
+  var sel = document.getElementById('fsa60Lig'); if(!sel) return;
+  sel.innerHTML='';
+  var ligler = Object.keys(window.FSA60_LIG).sort();
+  ligler.forEach(function(k){
+    var o=document.createElement('option'); o.value=k; o.textContent=k+" — "+window.FSA60_LIG[k]; sel.appendChild(o);
+  });
+  sel.value="E0";
+}
+function fsa60Sec(){
+  var lig=document.getElementById('fsa60Lig').value;
+  var sezon=document.getElementById('fsa60Sezon').value;
+  var ad=fsa60DosyaAdi(lig, sezon);
+  var info=document.getElementById('fsa60Info');
+  var ligAd=window.FSA60_LIG[lig]||lig;
+  info.innerHTML="Seçtin: <b style='color:#fff'>"+ligAd+" — "+ad+"</b><br>Bu dosya havuzda ekli. Maçları görmek için CSV dosyasını aynı klasöre koy, kart motoru bu adı kullanacak. Aynı isimli diğer sezon dosyası ayrı tutuluyor.";
+  // Mevcut motor varsa, seçimi motora da yaz (bozmadan)
+  try{
+    var t=document.getElementById('tekKalem');
+    if(t && !t.value){ t.placeholder = ad + " seçildi — maç bloğunu buraya yapıştır"; }
+  }catch(e){}
+}
+function fsa60TumunuGoster(){
+  var el=document.getElementById('fsa60Liste');
+  var html="<b>60 dosyanın tamamı:</b><br>";
+  window.FSA60_FILES.forEach(function(f,i){ html+=(i+1)+". "+f+"<br>"; });
+  el.innerHTML=html;
+}
+document.addEventListener('DOMContentLoaded', fsa60Init);
+</script>
+<!-- /FSA 60 DOSYA -->
+
+
+<!-- FSA TUM MACLAR + BAGLAMA - Orijinal karta dokunulmadı -->
+<style id="fsaTumCss">
+#fsaTumPanel{margin:14px 12px 0;background:#0A1022;border:1px solid #38BDF8;border-radius:18px;padding:14px}
+#fsaTumPanel h3{margin:0 0 8px;font-size:16px}
+#fsaTumRow{display:flex;gap:8px;flex-wrap:wrap}
+#fsaTumRow input,#fsaTumRow select{flex:1;min-width:130px}
+#fsaTumListe{max-height:420px;overflow:auto;margin-top:10px;font-size:12.5px;line-height:1.5}
+.fsaMacSatir{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0F172A;border:1px solid #1E293B;border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.fsaMacSatir:hover{border-color:#38BDF8}
+.fsaMacSatir b{color:#fff}
+.fsaMacTag{font-size:11px;color:#7DD3FC;background:#0E2A3A;border:1px solid #0EA5E9;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.fsaMacBtn{background:#A31621;border:0;color:#fff;padding:6px 12px;border-radius:99px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+</style>
+<div id="fsaTumPanel">
+  <h3>📋 Tüm Maçları Gör <span style="font-size:12px;color:#94A3B8" id="fsaTumSayi">— henüz yüklenmedi</span></h3>
+  <div id="fsaTumRow">
+    <input id="fsaTumAra" placeholder="Takım ara... örn: Liverpool, Galatasaray">
+    <select id="fsaTumLigFiltre"><option value="">Tüm Ligler</option></select>
+    <select id="fsaTumSezonFiltre"><option value="">Tüm Sezonlar ( .csv + -1.csv )</option><option value=".csv">Sadece .csv</option><option value="-1.csv">Sadece -1.csv</option></select>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button onclick="fsaTumYukle()" style="width:auto;padding:10px 16px;background:linear-gradient(180deg,#0EA5E9,#1D4ED8)">📥 60 Dosyayı Yükle + Tüm Maçları Göster</button>
+    <button onclick="fsaTumTemizle()" style="width:auto;padding:10px 16px;background:#1E293B">Temizle</button>
+  </div>
+  <div style="font-size:12px;color:#8AA0C7;margin-top:8px;line-height:1.5">Nasıl çalışır: 60 CSV dosyasını bu HTML ile aynı klasöre koy (GitHub'a / Files'a). <b style="color:#fff">Yükle</b>'ye bas → bütün maçlar listelenir. Maça tıklayınca o maç karta / motora bağlanır. Dosya yoksa liste boş kalır, site bozulmaz.</div>
+  <div id="fsaTumListe"></div>
+</div>
+<script id="fsaTumJs">
+window.FSA_TUM_MACLAR = window.FSA_TUM_MACLAR || [];
+function fsaCsvParse(text){
+  var rows=[]; var cur=['']; var inQ=false; var r=0;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(c=='"'){ if(inQ && text[i+1]=='"'){cur[cur.length-1]+='"'; i++;} else inQ=!inQ; }
+    else if(c==',' && !inQ){ cur.push(''); }
+    else if((c=='\n' || c=='\r') && !inQ){ if(c=='\r' && text[i+1]=='\n') i++; rows.push(cur); cur=['']; }
+    else cur[cur.length-1]+=c;
+  }
+  if(cur.length>1 || cur[0]!=='') rows.push(cur);
+  return rows;
+}
+async function fsaTumYukle(){
+  var listeEl=document.getElementById('fsaTumListe');
+  var sayiEl=document.getElementById('fsaTumSayi');
+  listeEl.innerHTML='Yükleniyor... 60 dosya taranıyor ⏳';
+  var files=window.FSA60_FILES||[];
+  var hepsi=[];
+  var yuklenen=0;
+  for(var k=0;k<files.length;k++){
+    var fname=files[k];
+    try{
+      var res=await fetch(fname);
+      if(!res.ok) continue;
+      var text=await res.text();
+      var rows=fsaCsvParse(text);
+      if(rows.length<2) continue;
+      var head=rows[0].map(function(h){return (h||'').trim();});
+      var iDiv=head.indexOf('Div'), iDate=head.indexOf('Date'), iTime=head.indexOf('Time'), iHome=head.indexOf('HomeTeam'), iAway=head.indexOf('AwayTeam'), iHG=head.indexOf('FTHG'), iAG=head.indexOf('FTAG');
+      for(var r=1;r<rows.length;r++){
+        var row=rows[r]; if(!row || row.length<5) continue;
+        var home=(row[iHome]||'').trim(), away=(row[iAway]||'').trim();
+        if(!home||!away) continue;
+        hepsi.push({dosya:fname, div:row[iDiv]||'', date:row[iDate]||'', time:row[iTime]||'', home:home, away:away, hg:row[iHG]||'', ag:row[iAG]||''});
+      }
+      yuklenen++;
+    }catch(e){}
+  }
+  window.FSA_TUM_MACLAR=hepsi;
+  sayiEl.textContent='— '+hepsi.length+' maç • '+yuklenen+' dosya yüklendi';
+  fsaTumFiltreDoldur();
+  fsaTumCiz();
+  try{ if(typeof showLiveToast==='function') showLiveToast(hepsi.length+' maç yüklendi ✅'); }catch(e){}
+}
+function fsaTumFiltreDoldur(){
+  var sel=document.getElementById('fsaTumLigFiltre'); if(!sel) return;
+  var ligler={}; window.FSA_TUM_MACLAR.forEach(function(m){ ligler[m.div]=1; });
+  var cur=sel.value;
+  sel.innerHTML='<option value="">Tüm Ligler</option>';
+  Object.keys(ligler).sort().forEach(function(d){
+    var o=document.createElement('option'); o.value=d; o.textContent=d+' — '+(window.FSA60_LIG&&window.FSA60_LIG[d]?window.FSA60_LIG[d]:d); sel.appendChild(o);
+  });
+  sel.value=cur;
+}
+function fsaTumCiz(){
+  var q=(document.getElementById('fsaTumAra').value||'').toLowerCase().trim();
+  var ligF=document.getElementById('fsaTumLigFiltre').value;
+  var sezonF=document.getElementById('fsaTumSezonFiltre').value;
+  var el=document.getElementById('fsaTumListe');
+  var arr=window.FSA_TUM_MACLAR.filter(function(m){
+    if(ligF && m.div!==ligF) return false;
+    if(sezonF && !m.dosya.endsWith(sezonF)) return false;
+    if(q && (m.home.toLowerCase().indexOf(q)<0 && m.away.toLowerCase().indexOf(q)<0)) return false;
+    return true;
+  });
+  if(!arr.length){ el.innerHTML='<div style="color:#94A3B8;font-size:13px;margin-top:8px">Maç yok. Önce <b>Yükle</b>ye bas, CSV ler aynı klasörde olsun.</div>'; return; }
+  var html='<div style="color:#94A3B8;font-size:12px">'+arr.length+' maç gösteriliyor — maça tıkla, karta bağla 👇</div>';
+  arr.slice(0,500).forEach(function(m,i){
+    var skor=(m.hg!==''? m.hg+' - '+m.ag : ' - ');
+    html+='<div class="fsaMacSatir" onclick="fsaTumMacaTikla('+window.FSA_TUM_MACLAR.indexOf(m)+')"><span><b>'+m.home+' '+skor+' '+m.away+'</b><br><span style="color:#94A3B8">'+m.date+' '+(m.time||'')+' • '+m.dosya+'</span></span><span style="display:flex;gap:6px;align-items:center"><span class="fsaMacTag">'+m.div+'</span><button class="fsaMacBtn" onclick="event.stopPropagation();fsaTumMacaTikla('+window.FSA_TUM_MACLAR.indexOf(m)+')">Karta Bağla →</button></span></div>';
+  });
+  if(arr.length>500) html+='<div style="color:#94A3B8;font-size:12px">İlk 500 gösteriliyor, aramayı daralt.</div>';
+  el.innerHTML=html;
+}
+function fsaTumMacaTikla(idx){
+  var m=window.FSA_TUM_MACLAR[idx]; if(!m) return;
+  // 1) Mevcut karta bağla: lig filtresini seç, arama kutusuna takımları yaz
+  try{
+    var ligSel=document.getElementById('ligFiltre'); if(ligSel){ /* lig kodu mapping yoksa dokunma */ }
+    var ara=document.getElementById('ara'); if(ara){ ara.value=m.home+' - '+m.away; ara.dispatchEvent(new Event('input')); }
+  }catch(e){}
+  // 2) Motora blok hazırla: mevcut formatı bozmadan, tek kaleme ekle
+  try{
+    var t=document.getElementById('tekKalem');
+    if(t){
+      var blok=m.div+' | '+m.date+' '+(m.time||'')+' | '+m.home+' vs '+m.away+' | '+m.dosya;
+      if(!t.value.includes(blok)){ t.value=(t.value&&t.value.trim()? t.value.replace(/\s+$/,'')+'\n\n':'')+blok; }
+      if(typeof fsaMotorDurumGuncelle==='function') fsaMotorDurumGuncelle();
+      t.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  }catch(e){}
+  try{ if(typeof showLiveToast==='function') showLiveToast(m.home+' vs '+m.away+' karta bağlandı ✅'); }catch(e){}
+}
+function fsaTumTemizle(){
+  document.getElementById('fsaTumAra').value='';
+  document.getElementById('fsaTumLigFiltre').value='';
+  document.getElementById('fsaTumSezonFiltre').value='';
+  fsaTumCiz();
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var a=document.getElementById('fsaTumAra'); if(a) a.addEventListener('input', fsaTumCiz);
+  var l=document.getElementById('fsaTumLigFiltre'); if(l) l.addEventListener('change', fsaTumCiz);
+  var s=document.getElementById('fsaTumSezonFiltre'); if(s) s.addEventListener('change', fsaTumCiz);
+});
+</script>
+<!-- /FSA TUM MACLAR -->
+
 </body></html>
