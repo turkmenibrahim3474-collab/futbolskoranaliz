@@ -1,5 +1,5 @@
-// FutbolSkorAnaliz - sw.js V29 - 15 Aralik 2026 - cache sifirlandi
-var CACHE='fsa-v29';
+// FutbolSkorAnaliz - sw.js V30 - 15 Aralik 2026 - cache sifirlandi
+var CACHE='fsa-v30';
 var CORE=['./','./index.html','./manifest.json'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).catch(function(){}));
