@@ -1297,6 +1297,8 @@ body.gunduz button{color:#fff !important}
 body.gunduz #fsaTopBulAra, body.gunduz input, body.gunduz select, body.gunduz textarea{color:#1A120B !important;background:#FFFDF8 !important}
 body.gunduz #fsaTopBulAra::placeholder{color:#8A7A60 !important}
 body.gunduz #fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
+body.gunduz .card{animation:none !important;transition:none !important;transform:none !important;opacity:1 !important}
+body.gunduz{animation:none !important}
 body.gunduz .fsaTopLigBtn, body.gunduz .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
 #fsaTopLigler{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important}
 .fsaTopLigBtn, .fsaTopGunBtn{flex-shrink:0 !important;width:auto !important;white-space:nowrap !important}
@@ -1316,23 +1318,10 @@ function fsaTemaUygula(mod){
   document.body.classList.toggle('gunduz',isGun);
   document.body.style.background=isGun?'#EDE6DD':'';
   document.body.style.color=isGun?'#1A120B':'';
-  try{ document.querySelectorAll('p,span,h1,h2,h3,h4,li,div').forEach(function(el){ if(el.closest && el.closest('#fsaTemaWrap')) return; if(el.closest && el.closest('button')) return; if(el.tagName==='BUTTON') return; if(isGun) el.style.color='#1A120B'; else if(el.style.color==='#1A120B') el.style.color=''; }); }catch(e){}
+
   document.documentElement.style.background=isGun?'#EDE6DD':'';
-  try{
-    document.querySelectorAll('div,section,main,header,article').forEach(function(el){
-      if(el.closest && el.closest('#fsaTemaWrap')) return;
-      var bg=window.getComputedStyle(el).backgroundColor||'';
-      var mm=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if(isGun){
-        if(mm && parseInt(mm[1])<60 && parseInt(mm[2])<70 && parseInt(mm[3])<90){
-          if(!el.dataset.fsaBg) el.dataset.fsaBg=el.style.background||'';
-          el.style.background='#FFFDF8'; el.style.backgroundColor='#FFFDF8';
-        }
-      } else {
-        if(el.dataset.fsaBg!==undefined){ el.style.background=el.dataset.fsaBg; el.style.backgroundColor=''; delete el.dataset.fsaBg; }
-      }
-    });
-  }catch(e){}
+  // V18: tek tek boya yok, sadece CSS
+
   var g=document.getElementById('fsaTemaGun'); var n=document.getElementById('fsaTemaGece');
   if(g&&n){ if(isGun){ g.classList.add('aktif'); g.classList.remove('pasif'); n.classList.add('pasif'); n.classList.remove('aktif'); } else { n.classList.add('aktif'); n.classList.remove('pasif'); g.classList.add('pasif'); g.classList.remove('aktif'); } }
   try{ localStorage.setItem('fsaTema',mod); }catch(e){}
