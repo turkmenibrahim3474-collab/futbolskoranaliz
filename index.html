@@ -80,6 +80,118 @@ header{margin:0 12px}
 #ligFiltre{margin-left:12px !important;margin-right:12px !important}
 </style>
 </head><body>
+
+<!-- FSA EN ÜST MAÇ BULMA ŞERİDİ - Orijinal karta dokunulmadı -->
+<style id="fsaTopBulCss">
+#fsaTopBul{position:sticky;top:0;z-index:100;background:#070B18;border-bottom:1px solid #1E293B;padding:10px 12px 10px;margin:0 -12px 12px}
+#fsaTopBulAra{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #38BDF8;background:#0E1428;color:#fff;font-size:15px;font-weight:600}
+#fsaTopBulAra::placeholder{color:#94A3B8}
+#fsaTopLigler{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+#fsaTopLigler::-webkit-scrollbar{display:none}
+.fsaTopLigBtn{flex-shrink:0;padding:7px 12px;border-radius:99px;border:1px solid #1E293B;background:#0F172A;color:#E2E8F0;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fsaTopLigBtn.aktif{background:#A31621;border-color:#FB7185;color:#fff}
+.fsaTopGunBtn{flex-shrink:0;padding:7px 12px;border-radius:99px;border:1px solid #EAB308;background:#1A1505;color:#FDE68A;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fsaTopGunBtn.aktif{background:#EAB308;color:#000}
+#fsaTopSonuc{margin-top:8px;font-size:12px;color:#8AA0C7}
+#fsaTopListe{max-height:280px;overflow:auto}
+.fsaTopMac{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#0F172A;border:1px solid #1E293B;border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.fsaTopMac:hover{border-color:#38BDF8}
+.fsaTopMac b{color:#fff;font-size:13px}
+.fsaTopMac span{font-size:11.5px;color:#94A3B8}
+</style>
+<div id="fsaTopBul">
+  <input id="fsaTopBulAra" placeholder="🔍 Maç bul... Takım yaz — örn: Galatasaray, Liverpool, Real Madrid" autocomplete="off">
+  <div id="fsaTopLigler">
+    <button class="fsaTopLigBtn aktif" data-lig="" onclick="fsaTopLigSec(this,'')">Tümü</button>
+    <button class="fsaTopLigBtn" data-lig="T1" onclick="fsaTopLigSec(this,'T1')">🇹🇷 Süper Lig</button>
+    <button class="fsaTopLigBtn" data-lig="E0" onclick="fsaTopLigSec(this,'E0')">🏴󐁧󐁢󐁥󐁮󐁧󐁿 Premier League</button>
+    <button class="fsaTopLigBtn" data-lig="SP1" onclick="fsaTopLigSec(this,'SP1')">🇪🇸 La Liga</button>
+    <button class="fsaTopLigBtn" data-lig="D1" onclick="fsaTopLigSec(this,'D1')">🇩🇪 Bundesliga</button>
+    <button class="fsaTopLigBtn" data-lig="I1" onclick="fsaTopLigSec(this,'I1')">🇮🇹 Serie A</button>
+    <button class="fsaTopLigBtn" data-lig="F1" onclick="fsaTopLigSec(this,'F1')">🇫🇷 Ligue 1</button>
+    <button class="fsaTopGunBtn" data-gun="bugun" onclick="fsaTopGunSec(this)">📅 Bugün</button>
+    <button class="fsaTopGunBtn" data-gun="yarin" onclick="fsaTopGunSec(this)">📅 Yarın</button>
+  </div>
+  <div id="fsaTopSonuc">En üstten ara, maça tıkla → karta bağlanır. 60 dosya ekli.</div>
+  <div id="fsaTopListe"></div>
+</div>
+<script id="fsaTopBulJs">
+window.FSA_TOP_LIG = "";
+window.FSA_TOP_GUN = "";
+function fsaTopLigSec(btn, lig){
+  window.FSA_TOP_LIG = lig;
+  document.querySelectorAll('#fsaTopLigler .fsaTopLigBtn').forEach(function(b){ b.classList.remove('aktif'); });
+  if(btn) btn.classList.add('aktif');
+  fsaTopCiz();
+  // Alttaki tüm maçlar paneliyle de senkron et
+  try{ var s=document.getElementById('fsaTumLigFiltre'); if(s){ s.value=lig; } }catch(e){}
+  try{ fsaTumCiz(); }catch(e){}
+}
+function fsaTopGunSec(btn){
+  var g = btn.getAttribute('data-gun');
+  if(window.FSA_TOP_GUN===g){ window.FSA_TOP_GUN=""; btn.classList.remove('aktif'); }
+  else{
+    window.FSA_TOP_GUN=g;
+    document.querySelectorAll('#fsaTopLigler .fsaTopGunBtn').forEach(function(b){ b.classList.remove('aktif'); });
+    btn.classList.add('aktif');
+  }
+  fsaTopCiz();
+}
+function fsaTopTarihStr(offset){
+  var d=new Date(); d.setDate(d.getDate()+offset);
+  var dd=String(d.getDate()).padStart(2,'0'), mm=String(d.getMonth()+1).padStart(2,'0'), yy=d.getFullYear();
+  // CSV formatı DD/MM/YYYY ve YYYY-MM-DD ikisini de dene
+  return {tr: dd+'/'+mm+'/'+yy, iso: yy+'-'+mm+'-'+dd, d:d};
+}
+function fsaTopCiz(){
+  var q=(document.getElementById('fsaTopBulAra').value||'').toLowerCase().trim();
+  var lig=window.FSA_TOP_LIG||"";
+  var gun=window.FSA_TOP_GUN||"";
+  var el=document.getElementById('fsaTopListe');
+  var sonuc=document.getElementById('fsaTopSonuc');
+  var arr=window.FSA_TUM_MACLAR||[];
+  // Eğer henüz yüklenmediyse, kullanıcıyı yönlendir
+  if(!arr.length){
+    if(q.length>=2 || lig || gun){
+      sonuc.textContent="Önce alttaki '60 Dosyayı Yükle' butonuna bas kanka, sonra buradan arayabileceksin.";
+      el.innerHTML="";
+    } else {
+      sonuc.textContent="En üstten ara, maça tıkla → karta bağlanır. 60 dosya ekli.";
+      el.innerHTML="";
+    }
+    return;
+  }
+  var bugun=fsaTopTarihStr(0), yarin=fsaTopTarihStr(1);
+  var filt=arr.filter(function(m){
+    if(lig && m.div!==lig) return false;
+    if(q && m.home.toLowerCase().indexOf(q)<0 && m.away.toLowerCase().indexOf(q)<0) return false;
+    if(gun){
+      var dt=(m.date||'');
+      var hedef = gun==='bugun' ? bugun : yarin;
+      if(dt!==hedef.tr && dt!==hedef.iso) return false;
+    }
+    return true;
+  });
+  if(!q && !lig && !gun){
+    sonuc.textContent=filt.length+" maç yüklü — takım yaz veya lig seç.";
+    el.innerHTML="";
+    return;
+  }
+  sonuc.textContent=filt.length+" maç bulundu";
+  var html="";
+  filt.slice(0,50).forEach(function(m){
+    var idx=window.FSA_TUM_MACLAR.indexOf(m);
+    var skor=(m.hg!==''? m.hg+' - '+m.ag : ' - ');
+    html+='<div class="fsaTopMac" onclick="fsaTumMacaTikla('+idx+')"><span><b>'+m.home+' '+skor+' '+m.away+'</b><br><span>'+m.date+' '+(m.time||'')+' • '+m.dosya+'</span></span><span style="color:#7DD3FC;font-weight:800">Karta Bağla →</span></div>';
+  });
+  el.innerHTML=html;
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var a=document.getElementById('fsaTopBulAra'); if(a) a.addEventListener('input', fsaTopCiz);
+});
+</script>
+<!-- /FSA EN ÜST -->
+
 <!-- ASİSTAN BALONU -->
 <style>
 #fsaAsistanBalon{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#C084FC,#7C3AED,#4C1D95);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:99990;box-shadow:0 0 18px rgba(168,85,247,.8),0 0 34px rgba(124,58,237,.5);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
