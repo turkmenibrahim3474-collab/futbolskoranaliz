@@ -1533,4 +1533,45 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
   }catch(e){}
 })();
 </script>
+
+<script id="fsaCekmeceFix2">
+(function(){
+  try{
+    var b=document.getElementById('fsaTopBul'); if(!b) return;
+    var k=document.getElementById('fsaTopKapat');
+    var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
+    var kapat=function(){
+      if(b.classList.contains('kivrildi')) return;
+      b.classList.add('kivrildi'); yaz();
+    };
+    // Yakalama aşaması: liste yenilense bile her kaydırma buraya düşer
+    document.addEventListener('scroll', function(e){
+      try{
+        var t=e.target;
+        if(t && t.id==='fsaTopListe' && t.scrollTop>60){ kapat(); return; }
+        var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+        if(y>220) kapat();
+      }catch(err){}
+    }, true);
+    document.addEventListener('touchmove', function(e){
+      try{
+        var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+        if(y>220) kapat();
+        var l=document.getElementById('fsaTopListe');
+        if(l && l.scrollTop>60) kapat();
+      }catch(err){}
+    }, {passive:true});
+    // Yedek: yarım saniyede bir bak, kaydırma olayı kaçsa bile kapanır
+    setInterval(function(){
+      try{
+        var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+        var l=document.getElementById('fsaTopListe');
+        if(y>220 || (l && l.scrollTop>60)) kapat();
+        else if(y<=80) yaz();
+      }catch(err){}
+    }, 500);
+    if(k) k.addEventListener('click', function(){ setTimeout(yaz,80); });
+  }catch(e){}
+})();
+</script>
 </body></html>
