@@ -653,7 +653,7 @@ function tekKalemdeEkle(){
 }
 function tekKalemOrnek(){
   var ta=document.getElementById('tekKalem');
-  if(ta) ta.value='Galatasaray vs Trabzonspor 1.55 4.00 5.50 1.85 1.90 1.65 2.15 1.22 2.90 1.12 2.32 1.21 2.05 2.15 4.50 1.85 1.90 2.40 1.55 1.40\nLIG: Trendyol Super Lig - T1\nTARIH: 28.02.2027\nSAAT: 18:00\nSTADYUM: RAMS Park, Istanbul\nHAVA: Bilgi girilmedi\nHAKEM: Bilgi girilmedi\nH2H: Son 4 - 19.09.2026 Trabzonspor 4-0 Galatasaray | 04.04.2026 Trabzonspor 2-1 Galatasaray | 05.01.2026 Galatasaray 4-1 Trabzonspor | 01.11.2025 Galatasaray 0-0 Trabzonspor\nKADRO EV: Galatasaray - Tahmini 4-2-3-1\nKADRO DEP: Trabzonspor - Tahmini 4-3-3\nEKSIK: Bilgi girilmedi\nFORM EV: Galatasaray - Evde guclu\nFORM DEP: Trabzonspor - Son macta rakibini 4-0 yendi';
+  if(ta) ta.value='Galatasaray vs Trabzonspor 1.55 4.00 5.50 1.85 1.90 1.65 2.15 1.22 2.90 1.12 2.32 1.21 2.05 2.15 4.50 1.85 1.90 2.40 1.55 1.40\nLIG: Trendyol Super Lig - T1\nTARIH: 28.02.2027\nSAAT: 18:00\nSTADYUM: RAMS Park, Istanbul\nHAVA: Bilgi girilmedi\nHAKEM: Bilgi girilmedi\nH2H: Son 4 - 19.09.2026 Trabzonspor 4-0 Galatasaray | 04.04.2026 Trabzonspor 2-1 Galatasaray | 05.01.2026 Galatasaray 4-1 Trabzonspor | 01.11.2025 Galatasaray 0-0 Trabzonspor\nKADRO EV: Galatasaray - Tahmini 4-2-3-1\nKADRO DEP: Trabzonspor - Tahmini 4-3-3\nEKSIK: Bilgi girilmedi\nFORM EV: Galatasaray - Evde guclu\nFORM DEP: Trabzonspor - Son macta Galatasaray'i 4-0 yendi';
   try{ if(typeof fsaEksikSayacGuncelle==='function') fsaEksikSayacGuncelle(); }catch(e){}
   try{ if(typeof fsaMotorButonGuncelle==='function') fsaMotorButonGuncelle(); }catch(e){}
 }
@@ -1508,6 +1508,29 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
   try{ var ta2=document.getElementById('tekKalem'); if(ta2) ta2.addEventListener('input', function(){ fsaEksikSayacGuncelle(); fsaMotorButonGuncelle(); }); }catch(e){}
   try{ var liste=document.getElementById('liste'); if(liste){ var isle=function(){ liste.querySelectorAll('div,span').forEach(function(el){ if(el.children.length===0 && /Bilgi girilmedi/i.test(el.textContent||'')){ el.style.color='#FBBF24'; el.style.background='rgba(251,191,36,.10)'; el.style.borderRadius='6px'; el.style.padding='1px 6px'; } }); }; new MutationObserver(isle).observe(liste,{childList:true,subtree:true}); isle(); } }catch(e){}
   try{ var _origEkle=window.tekKalemdeEkle; if(typeof _origEkle==='function'){ window.tekKalemdeEkle=function(){ var r=_origEkle.apply(this,arguments); try{ setTimeout(function(){ var kart=document.querySelector('#liste .card'); if(kart) kart.scrollIntoView({behavior:'smooth',block:'start'}); },350); }catch(e){} return r; }; } }catch(e){}
+})();
+</script>
+
+<style id="fsaCekmeceFix">/* Çekmece düzeltmesi: kapat butonu hep görünür, liste kaydırılınca da kapanır */
+#fsaTopBul #fsaTopKapat{display:block!important}
+</style>
+<script id="fsaCekmeceFixJs">
+(function(){
+  try{
+    var b=document.getElementById('fsaTopBul'); if(!b) return;
+    var k=document.getElementById('fsaTopKapat');
+    var liste=document.getElementById('fsaTopListe');
+    var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
+    yaz();
+    // Butona basınca mevcut fsaTopAcKapa çalışır, yazıyı senkron et
+    if(k) k.addEventListener('click', function(){ setTimeout(yaz,50); });
+    // Liste kendi içinde kaydırılınca (pencere kaymıyor) çekmeceyi kapat
+    if(liste) liste.addEventListener('scroll', function(){
+      if(liste.scrollTop>120 && !b.classList.contains('kivrildi')){ b.classList.add('kivrildi'); yaz(); }
+    }, {passive:true});
+    // Pencere kaydırılınca yazıyı senkron et
+    window.addEventListener('scroll', function(){ setTimeout(yaz,50); }, {passive:true});
+  }catch(e){}
 })();
 </script>
 </body></html>
