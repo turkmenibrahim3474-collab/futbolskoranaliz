@@ -816,7 +816,7 @@ function showLiveToast(msg, tip){
     setTimeout(function(){ try{ el.remove(); }catch(e){} },3800);
   }catch(e){}
 }
-window.alert=function(msg){ showLiveToast(msg); };
+window.alert=function(msg){ showLiveToast(msg); };window.confirm=function(msg){ try{ showLiveToast(msg); }catch(e){} return true; };
 </script>
 
 <script>
