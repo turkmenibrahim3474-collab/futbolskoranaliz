@@ -789,7 +789,7 @@ function ekle(){let hava=document.getElementById('hava').value;let ev=temizIsim(
 <script>
 function showLiveToast(msg, tip){
   try{
-    var m=String(msg||'');
+    document.querySelectorAll('.fsaToast').forEach(function(t){ t.remove(); }); var m=String(msg||'');
     if(!tip){
       if(m.indexOf('✅')>=0 || /eklendi|indirildi|paylaşıma hazır|kaydedildi|temizlendi/i.test(m)) tip='success';
       else if(m.indexOf('❌')>=0 || /hata|oluşturulamadı|bulunamadı|başarısız/i.test(m)) tip='error';
@@ -1527,7 +1527,6 @@ html,body{overflow-anchor:none!important}
       if(k) k.addEventListener('click', function(){ kilitli=false; setTimeout(yaz,120); }, true);
       var araInp=document.getElementById('fsaTopBulAra'); if(araInp) araInp.addEventListener('focus', function(){ kilitli=false; }, true);
       document.addEventListener('scroll', function(e){ try{ var t=e.target; if(t && t.closest && t.closest('#fsaTopListe')) return; var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; if(y>220) kapat(true); }catch(err){} }, true);
-      setInterval(function(){ try{ if(kilitli){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); yaz(); return; } var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; var l=document.getElementById('fsaTopListe'); if(y>220 || (l && l.scrollTop>60)) kapat(true); }catch(err){} }, 400);
       yaz();
     }
   }catch(e){}
