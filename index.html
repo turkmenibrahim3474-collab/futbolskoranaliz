@@ -1065,7 +1065,7 @@ function fsaMotorDurumGuncelle(){
 function fsaYapistir(){
   var t=document.getElementById('tekKalem'); if(!t) return;
   function koy(yazi){ var _ta2=document.getElementById('tekKalem'); if(_ta2 && _ta2.value.trim()){ if(typeof showLiveToast==='function') showLiveToast('Kutu dolu — önce Temizle\'ye bas, sonra Yapıştır'); else alert('Kutu dolu — önce Temizle'); return; }
-    if(!yazi){ if(typeof showLiveToast==='function') showLiveToast('Panoda bir şey yok 📋 Önce bloğu kopyala'); else alert('Panoda bir şey yok, önce bloğu kopyala'); return; }
+    if(!yazi){ if(typeof showLiveToast==='function') showLiveToast('Panoda bir şey yok 📋 Önce benden bloğu kopyala'); else alert('Panoda bir şey yok, önce bloğu kopyala'); return; }
     t.value=(t.value&&t.value.trim()? t.value.replace(/\s+$/,'')+'\n\n':'')+yazi; try{ fsaEksikSayacGuncelle(); fsaMotorButonGuncelle(); }catch(e){}
     t.focus(); fsaMotorDurumGuncelle();
     if(typeof showLiveToast==='function') showLiveToast('Yapıştırıldı ✅ Şimdi Ekle\'ye bas');
@@ -1463,7 +1463,7 @@ header{position:static !important}
 </style>
 <script>
 /* V25 cekmece: asagi kaydirinca ligler kapanir, yukari cikinca acilir */
-(function(){var b=document.getElementById('fsaTopBul');if(!b)return;var son=0;function fsaCekmece(){var y=window.scrollY||document.documentElement.scrollTop||0;if(y>220&&!b.classList.contains('kivrildi')){b.classList.add('kivrildi');var k=document.getElementById('fsaTopKapat');if(k)k.textContent='▼';}else if(y<=80&&b.classList.contains('kivrildi')){b.classList.remove('kivrildi');var k2=document.getElementById('fsaTopKapat');if(k2)k2.textContent='▲';}son=y;}window.addEventListener('scroll',fsaCekmece,{passive:true});window.addEventListener('touchmove',fsaCekmece,{passive:true});var a=document.getElementById('fsaTopBulAra');if(a)a.addEventListener('focus',function(){b.classList.remove('kivrildi');});})();
+(function(){var b=document.getElementById('fsaTopBul');if(!b)return;var son=0;function fsaCekmece(){var y=window.scrollY||document.documentElement.scrollTop||0;if(y>220&&!b.classList.contains('kivrildi')){b.classList.add('kivrildi');var k=document.getElementById('fsaTopKapat');if(k)k.textContent='▼';}son=y;}window.addEventListener('scroll',fsaCekmece,{passive:true});window.addEventListener('touchmove',fsaCekmece,{passive:true});var a=document.getElementById('fsaTopBulAra');if(a)a.addEventListener('focus',function(){b.classList.remove('kivrildi');});})();
 </script>
 
 <style id="fsaModV26">
@@ -1500,7 +1500,16 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
 .card{overflow:hidden !important}
 </style>
 
-<style id="fsaTemizEkCss">#fsaTopBul{transform:translateZ(0)!important;will-change:transform!important;backface-visibility:hidden!important;margin:0 0 12px!important}html,body{overflow-anchor:none!important}#fsaTopListe{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}#fsaMotor{animation:none!important;box-shadow:0 0 18px rgba(124,58,237,.35)!important}#fsaTopBul.kivrildi #fsaTopLigler{display:flex!important;visibility:visible!important;opacity:1!important;max-height:none!important}#fsaTopBul #fsaTopKapat{display:block!important}</style>
+<style id="fsaTemizEkCss">
+#fsaTopBul{position:sticky!important;top:0!important;z-index:100!important;margin:0 0 12px!important}
+#fsaTopBul #fsaTopKapat{display:block!important}
+#fsaTopBul #fsaTopListe{background:#070B18!important}
+#fsaTopBul #fsaTopLigler{background:#070B18!important}
+#fsaTopBul.kivrildi #fsaTopLigler{display:flex!important;visibility:visible!important;opacity:1!important;max-height:none!important}
+#fsaMotor{animation:none!important;box-shadow:0 0 18px rgba(124,58,237,.35)!important}
+html,body{overflow-anchor:none!important}
+#fsaTopListe{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+</style>
 <script id="fsaTemizEk">
 (function(){
   try{ var _mg=function(){ var mm=document.getElementById('fsaMotor'); if(mm){ mm.style.display='block'; mm.style.visibility='visible'; } }; _mg(); new MutationObserver(_mg).observe(document.documentElement,{childList:true,subtree:true,attributes:true}); }catch(e){}
@@ -1510,14 +1519,14 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
   try{ var ta2=document.getElementById('tekKalem'); if(ta2) ta2.addEventListener('input', function(){ fsaEksikSayacGuncelle(); fsaMotorButonGuncelle(); }); }catch(e){}
   try{ var liste=document.getElementById('liste'); if(liste){ var isle=function(){ liste.querySelectorAll('div,span').forEach(function(el){ if(el.children.length===0 && /Bilgi girilmedi/i.test(el.textContent||'')){ el.style.color='#FBBF24'; el.style.background='rgba(251,191,36,.10)'; el.style.borderRadius='6px'; el.style.padding='1px 6px'; } }); }; new MutationObserver(isle).observe(liste,{childList:true,subtree:true}); isle(); } }catch(e){}
   try{ var _origEkle=window.tekKalemdeEkle; if(typeof _origEkle==='function'){ window.tekKalemdeEkle=function(){ var r=_origEkle.apply(this,arguments); try{ setTimeout(function(){ var kart=document.querySelector('#liste .card'); if(kart) kart.scrollIntoView({behavior:'smooth',block:'start'}); },350); }catch(e){} return r; }; } }catch(e){}
-  /* ÇEKMECE (tek kod): kaydırınca kapanır + kilitlenir, butona basmadan açılmaz */
   try{
     var b=document.getElementById('fsaTopBul'); if(b){
       var k=document.getElementById('fsaTopKapat'); var kilitli=false;
       var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
       var kapat=function(kaydirma){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); if(kaydirma) kilitli=true; yaz(); };
       if(k) k.addEventListener('click', function(){ kilitli=false; setTimeout(yaz,120); }, true);
-      document.addEventListener('scroll', function(e){ try{ var t=e.target; if(t && t.id==='fsaTopListe' && t.scrollTop>60){ kapat(true); return; } var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; if(y>220) kapat(true); }catch(err){} }, true);
+      var araInp=document.getElementById('fsaTopBulAra'); if(araInp) araInp.addEventListener('focus', function(){ kilitli=false; }, true);
+      document.addEventListener('scroll', function(e){ try{ var t=e.target; if(t && t.closest && t.closest('#fsaTopListe')) return; var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; if(y>220) kapat(true); }catch(err){} }, true);
       setInterval(function(){ try{ if(kilitli){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); yaz(); return; } var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; var l=document.getElementById('fsaTopListe'); if(y>220 || (l && l.scrollTop>60)) kapat(true); }catch(err){} }, 400);
       yaz();
     }
