@@ -1500,7 +1500,7 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
 .card{overflow:hidden !important}
 </style>
 
-<style id="fsaTemizEkCss">#fsaTopBul{position:relative;z-index:50!important}#fsaTopBul #fsaTopKapat{display:block!important}#fsaTopBul #fsaTopListe{position:relative;z-index:51!important;background:#0B1020}</style>
+<style id="fsaTemizEkCss">#fsaTopBul{position:sticky!important;top:0!important}#fsaTopBul #fsaTopKapat{display:block!important}#fsaTopBul #fsaTopListe{background:#070B18!important}#fsaTopBul #fsaTopLigler{background:#070B18!important}</style>
 <script id="fsaTemizEk">
 (function(){
   try{ var _mg=function(){ var mm=document.getElementById('fsaMotor'); if(mm){ mm.style.display='block'; mm.style.visibility='visible'; } }; _mg(); new MutationObserver(_mg).observe(document.documentElement,{childList:true,subtree:true,attributes:true}); }catch(e){}
@@ -1517,6 +1517,7 @@ document.addEventListener('DOMContentLoaded', function(){try{fsaModSec(window.FS
       var yaz=function(){ if(!k) return; k.textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; };
       var kapat=function(kaydirma){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); if(kaydirma) kilitli=true; yaz(); };
       if(k) k.addEventListener('click', function(){ kilitli=false; setTimeout(yaz,120); }, true);
+      var araInp=document.getElementById('fsaTopBulAra'); if(araInp) araInp.addEventListener('focus', function(){ kilitli=false; }, true);
       document.addEventListener('scroll', function(e){ try{ var t=e.target; if(t && t.closest && t.closest('#fsaTopListe')) return; var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; if(y>220) kapat(true); }catch(err){} }, true);
       setInterval(function(){ try{ if(kilitli){ if(!b.classList.contains('kivrildi')) b.classList.add('kivrildi'); yaz(); return; } var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0; if(y>220) kapat(true); }catch(err){} }, 400);
       yaz();
