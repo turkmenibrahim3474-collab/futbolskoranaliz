@@ -789,7 +789,7 @@ function ekle(){let hava=document.getElementById('hava').value;let ev=temizIsim(
 <script>
 function showLiveToast(msg, tip){
   try{
-    document.querySelectorAll('.fsaToast').forEach(function(t){ t.remove(); }); var m=String(msg||'');
+    document.querySelectorAll('.fsaToastItem').forEach(function(t){ t.remove(); }); var m=String(msg||'');
     if(!tip){
       if(m.indexOf('✅')>=0 || /eklendi|indirildi|paylaşıma hazır|kaydedildi|temizlendi/i.test(m)) tip='success';
       else if(m.indexOf('❌')>=0 || /hata|oluşturulamadı|bulunamadı|başarısız/i.test(m)) tip='error';
@@ -1512,7 +1512,7 @@ html,body{overflow-anchor:none!important}
 </style>
 <script id="fsaTemizEk">
 (function(){
-  try{ var _mg=function(){ var mm=document.getElementById('fsaMotor'); if(mm){ mm.style.display='block'; mm.style.visibility='visible'; } }; _mg(); new MutationObserver(_mg).observe(document.documentElement,{childList:true,subtree:true,attributes:true}); }catch(e){}
+  try{ var mm=document.getElementById('fsaMotor'); if(mm){ mm.style.display='block'; mm.style.visibility='visible'; } }catch(e){}
   try{ var sonuc=document.getElementById('fsaTopSonuc'); var ara=document.getElementById('fsaTopBulAra'); if(sonuc){ setTimeout(function(){ if(!(ara && ara.value.trim())) sonuc.style.display='none'; },5000); if(ara) ara.addEventListener('input', function(){ if(ara.value.trim()){ sonuc.style.display=''; } else { setTimeout(function(){ if(!ara.value.trim()) sonuc.style.display='none'; },5000); } }); } }catch(e){}
   window.fsaEksikSayacGuncelle=function(){ try{ var ta=document.getElementById('tekKalem'); if(!ta) return; var el=document.getElementById('fsaEksikSayac'); if(!el) return; var txt=ta.value||''; if(!txt.trim()){ el.textContent=''; return; } var alanlar=[['LİG',['LIG:','LİG:']],['TARİH',['TARIH:','TARİH:']],['SAAT',['SAAT:']],['STADYUM',['STADYUM:']],['HAVA',['HAVA:']],['HAKEM',['HAKEM:']],['H2H',['H2H:']],['KADRO',['KADRO EV:','KADRO DEP:','KADRO:']],['EKSİK',['EKSIK:','EKSİK:']],['FORM',['FORM EV:','FORM DEP:','FORM:']]]; var eksik=[]; alanlar.forEach(function(a){ var ok=false; a[1].forEach(function(et){ var mm=txt.match(new RegExp(et.replace(':','')+'[^:]*:[ \t]*([^\r\n]*)','i')); if(mm && mm[1].trim() && !/bilgi girilmedi/i.test(mm[1])) ok=true; }); if(!ok) eksik.push(a[0]); }); var nums=(txt.split('\n')[0].match(/\d+[.,]\d+/g)||[]).length; if(nums<20) eksik.unshift('ORANLAR'); el.textContent = eksik.length ? '⚠️ Eksik: '+eksik.join(', ') : '✅ Hepsi tam, ekleyebilirsin'; el.style.color = eksik.length ? '#FBBF24' : '#4ADE80'; }catch(e){} };
   window.fsaMotorButonGuncelle=function(){ try{ var ta=document.getElementById('tekKalem'); if(!ta) return; var btn=document.querySelector('.fsaBtnEkle .fsaBtnLbl'); if(!btn) return; var txt=(ta.value||'').trim(); if(!txt){ btn.textContent='Hepsini Tek Kalemde Ekle'; return; } var blok=txt.split(/\n\s*\n/).filter(function(x){return x.trim();}).length; btn.textContent = (blok<=1) ? 'Bu Maçı Ekle' : 'Hepsini Tek Kalemde Ekle'; }catch(e){} };
