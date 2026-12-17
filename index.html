@@ -1603,4 +1603,20 @@ html,body{overflow-anchor:none!important}
   }catch(e){}
 })();
 </script>
+<script id="fsaPinnacleJs">
+(function(){
+  try{
+    var LISTE=[];
+    function norm(x){return (x||'').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/ł/g,'l').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|cf|sc|ac|as|ss|us|rc|cd|sk|fk|if|bk|afc|cfc)\b/g,'').replace(/[^a-z0-9]/g,'');}
+    function esles(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;if(a.length>=5&&b.length>=5&&(a.indexOf(b)>-1||b.indexOf(a)>-1))return true;return false;}
+    function bul(m){for(var i=0;i<LISTE.length;i++){var p=LISTE[i];if(esles(m.ev,p.ev)&&esles(m.dep,p.dep))return p;}return null;}
+    function degistir(m){var p=bul(m);if(!p)return m;var k={};for(var x in m)k[x]=m[x];k.o1=p.ms1;k.ox=p.msx;k.o2=p.ms2;if(p.ust)k.oust=p.ust;if(p.alt)k.oalt=p.alt;k._pinnacle=1;return k;}
+    if(typeof fsaPiyasaHesap==='function'){var _a=fsaPiyasaHesap;window.fsaPiyasaHesap=function(m){var k=degistir(m);var r=_a(k);if(k._pinnacle)r.pinnacle=1;return r;};}
+    if(typeof fsaPiyasaHesapGovde==='function'){var _b=fsaPiyasaHesapGovde;window.fsaPiyasaHesapGovde=function(m){return _b(degistir(m));};}
+    function basla(veri){LISTE=veri||[];try{if(typeof render==='function')render();}catch(e){}try{fsaModUygulaKartlar();}catch(e){}}
+    fetch('odds.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(basla)
+    .catch(function(){fetch('https://turkmenibrahim3474-collab.github.io/futbolskoranaliz/odds.json',{cache:'no-store'}).then(function(r){return r.json();}).then(basla).catch(function(){});});
+  }catch(e){}
+})();
+</script>
 </body></html>
