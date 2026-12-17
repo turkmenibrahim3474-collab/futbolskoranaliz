@@ -323,7 +323,7 @@ setInterval(fsaStatsRender, 2000);
 </div>
 
 <div class="card" style="border:1px solid #10B981;background:linear-gradient(180deg,#06171A,#0A1022)">
-<b>⚙️ MODEL AYARI • UZMAN MODU 🔒</b><div class="small" style="margin-top:6px;line-height:1.6">Sen ayarlamana gerek yok, ben senin için en gerçekçi ayarı kilitledim:<br>• <b style="color:#fff">Ev Avantajı: 0.30</b> — Süper Lig + Bundesliga ortalaması<br>• <b style="color:#fff">Form Etkisi: 0.18</b> — Son 5 maç dengeli etki<br>• <b style="color:#fff">Gol Temposu: 1.00</b> — Lig ortalaması 2.6 gol<br><span style="color:#10B981">✅ Ayarlar otomatik, sen sadece oran gir, gerisini model halletsin.</span></div>
+<b>⚙️ MODEL AYARI • UZMAN MODU 🔒</b><div class="small" style="margin-top:6px;line-height:1.6">Sen ayarlamana gerek yok, ben senin için en gerçekçi ayarı kilitledim:<br>• <b style="color:#fff">Ev Avantajı: 0.15</b> — Piyasa zaten saydığı için yarıya indirildi<br>• <b style="color:#fff">Form Etkisi: 0.09</b> — Piyasa zaten saydığı için yarıya indirildi<br>• <b style="color:#fff">Gol Temposu: 1.00</b> — Lig ortalaması 2.6 gol<br><span style="color:#10B981">✅ Ayarlar otomatik, sen sadece oran gir, gerisini model halletsin.</span></div>
 </div>
 
 
@@ -513,7 +513,7 @@ let kadroMap={"Espanyol|Celta Vigo":{ev:"Fortuno - Riedel, Cabrera, Hartman - Sa
 function sayiSaydir(){document.querySelectorAll('.countNum').forEach(el=>{let hedef=parseInt(el.dataset.val||'0');let kart=el.closest('.card');if(kart){let r=kart.getBoundingClientRect();if(r.bottom<-50||r.top>window.innerHeight+50){el.textContent='%'+hedef;return;}}let cur=0;let step=Math.max(1,Math.round(hedef/28));let iv=setInterval(()=>{cur+=step;if(cur>=hedef){cur=hedef;clearInterval(iv);}el.textContent='%'+cur;},28);});}
 function konfetiPatlat(){let renkler=['#E11D48','#EAB308','#10B981','#3B82F6','#A855F7'];for(let i=0;i<70;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=renkler[i%renkler.length];d.style.animationDelay=(Math.random()*0.6)+'s';d.style.transform=`rotate(${Math.random()*360}deg)`;document.body.appendChild(d);setTimeout(()=>d.remove(),3400);}}
 
-let modelAyar={evAvantaj:0.30, formEtki:0.18, tempo:1.0}; // Uzman ayarı - kilitli
+let modelAyar={evAvantaj:0.15, formEtki:0.09, tempo:1.0}; // Uzman ayarı - kilitli
 try{let s=JSON.parse(localStorage.getItem('fsa_model')||'{}');modelAyar={...modelAyar,...s};}catch(e){}
 
 function macSil(ev,dep,btn){var anahtar=ev+'|'+dep;var simdi=Date.now();if(window._macSilBekleyen!==anahtar||simdi-(window._macSilZamani||0)>4000){window._macSilBekleyen=anahtar;window._macSilZamani=simdi;showLiveToast(ev+' vs '+dep+' silinsin mi? Silmek için tekrar bas');try{if(btn){btn.textContent='Emin misin?';btn.style.background='#DC2626';var _b=btn;setTimeout(function(){try{if(window._macSilBekleyen===anahtar){window._macSilBekleyen=null;_b.textContent='Sil';_b.style.background='';}}catch(e){}},4000);}}catch(e){}return;}window._macSilBekleyen=null;maclar=maclar.filter(m=>!(m.ev==ev&&m.dep==dep));render();}
