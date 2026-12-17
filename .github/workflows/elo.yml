@@ -14,28 +14,61 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: beyondELO listesini indir
+      - name: Iki kaynagi cek ve birlestir
         env:
           BEYONDELO_KEY: ${{ secrets.BEYONDELO_KEY }}
         run: |
-          curl -f -o elo-ham.csv "https://public-api.beyondelo.com/v1/datasets/club-ratings.csv" -H "X-API-Key: $BEYONDELO_KEY"
-          head -5 elo-ham.csv
-          wc -l elo-ham.csv
-
-      - name: elo.csv olarak kaydet
-        run: |
           python3 - << 'PY'
-          import csv
-          with open('elo-ham.csv', encoding='utf-8') as f:
-              rows = list(csv.DictReader(f))
+          import csv, io, os, re, sys, unicodedata, urllib.request
+
+          def norm(s):
+              s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+              return re.sub(r'[^a-z0-9]', '', s.lower())
+
+          rows = []
+          seen = set()
+
+          # 1) Ana kaynak: beyondELO
+          try:
+              req = urllib.request.Request(
+                  'https://public-api.beyondelo.com/v1/datasets/club-ratings.csv',
+                  headers={'X-API-Key': os.environ['BEYONDELO_KEY']})
+              text = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
+              for r in csv.DictReader(io.StringIO(text)):
+                  rows.append([r['name'], r['elo'], 'beyondELO'])
+                  seen.add(norm(r['name']))
+              print('beyondELO:', len(rows), 'takim')
+          except Exception as e:
+              print('beyondELO cekilemedi:', e)
+
+          # 2) Yedek kaynak: Club Elo Ranking sayfasi
+          try:
+              req = urllib.request.Request(
+                  'https://clubelo.com/Ranking',
+                  headers={'User-Agent': 'Mozilla/5.0'})
+              html = urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'ignore')
+              found = re.findall(r'href="/[^"]+"[^>]*>([^<]+)</a>\s*</td>\s*<td[^>]*>([0-9]+(?:\.[0-9]+)?)</td>', html)
+              added = 0
+              for name, elo in found:
+                  name = name.strip()
+                  if name and norm(name) not in seen:
+                      rows.append([name, str(round(float(elo))), 'ClubElo'])
+                      seen.add(norm(name))
+                      added += 1
+              print('ClubElo bulundu:', len(found), 'yedek eklendi:', added)
+          except Exception as e:
+              print('ClubElo cekilemedi:', e)
+
+          if not rows:
+              print('Iki kaynak da gelmedi, eski elo.csv korunuyor')
+              sys.exit(1)
+
           with open('elo.csv', 'w', newline='', encoding='utf-8') as f:
               w = csv.writer(f)
               w.writerow(['takim', 'elo', 'kaynak'])
-              for r in rows:
-                  w.writerow([r['name'], r['elo'], 'beyondELO'])
-          print(len(rows), 'takim yazildi')
+              w.writerows(rows)
+          print('Toplam:', len(rows), 'takim yazildi')
           PY
-          rm elo-ham.csv
 
       - name: Degistiyse kaydet
         run: |
