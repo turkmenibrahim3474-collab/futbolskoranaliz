@@ -164,7 +164,7 @@ function fsaDunkuAcKapa(){
   var l=document.getElementById('fsaDunkuListe'), b=document.getElementById('fsaDunkuBtn');
   var acik=l.style.display!=='none';
   l.style.display=acik?'none':'block';
-  b.textContent=acik?'📋 Dünkü Sonuçlar ▾':'📋 Dünkü Sonuçlar ▴';
+  b.textContent=(b.getAttribute('data-baslik')||'📋 Dünkü Sonuçlar')+(acik?' ▾':' ▴');
   if(!acik && !fsaDunkuYuklendi){ fsaDunkuYukle(); }
 }
 function fsaDunkuYukle(){
@@ -173,6 +173,11 @@ function fsaDunkuYukle(){
   fetch('results.json?v='+Date.now()).then(function(r){return r.json();}).then(function(maclar){
     fsaDunkuYuklendi=true;
     if(!maclar || !maclar.length){ l.innerHTML='Dün biten maç bulunamadı.'; return; }
+    var parcalar=(maclar[0].tarih||'').split('-');
+    var tamTarih=parcalar.length===3 ? parcalar[2]+'.'+parcalar[1]+'.'+parcalar[0] : '';
+    var btn=document.getElementById('fsaDunkuBtn');
+    btn.setAttribute('data-baslik','📋 Dünkü Sonuçlar ('+tamTarih+') • '+maclar.length+' maç');
+    btn.textContent=btn.getAttribute('data-baslik')+(l.style.display==='none'?' ▾':' ▴');
     var html='', sonLig='';
     maclar.forEach(function(m){
       if(m.lig!==sonLig){ sonLig=m.lig; html+='<div style="margin:8px 0 4px 0;color:#FDA4AF;font-weight:800;font-size:12px">'+m.lig+'</div>'; }
@@ -181,6 +186,7 @@ function fsaDunkuYukle(){
     l.innerHTML=html;
   }).catch(function(){ l.innerHTML='Sonuçlar yüklenemedi.'; });
 }
+window.addEventListener('load',function(){ fsaDunkuYukle(); });
 </script>
 <script>
 function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
