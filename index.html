@@ -1559,14 +1559,14 @@ html,body{overflow-anchor:none!important}
             var renk=af<50?'#FBBF24':(af<150?'#A3E635':'#4ADE80');
             var kaynak=(ev.kaynak===dep.kaynak)?ev.kaynak:(ev.kaynak+' + '+dep.kaynak);
             var pay=Math.max(6,Math.min(94,50+fark/8));
-            d.innerHTML='<span style="display:inline-block;min-width:min(92%,430px)">'
-              +'<span style="'+hap+';display:flex;justify-content:center">'
-              +'<span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
-              +'<b style="color:#fff;font-size:16px">'+ev.elo+' - '+dep.elo+'</b>'
-              +'<span style="color:'+renk+';font-weight:800;text-shadow:0 0 8px '+renk+'66">Fark '+(fark>0?'+':'')+fark+' '+yon+'</span>'
-              +'<span style="color:#8CA3C7;font-size:10px;font-weight:600">'+kaynak+'</span></span>'
+            d.innerHTML='<span style="display:inline-block;width:min(94%,430px)">'
+              +'<span style="'+hap+';display:flex;justify-content:center;white-space:nowrap;gap:7px;padding:7px 12px">'
+              +'<span style="color:#7DD3FC;font-weight:800;letter-spacing:1px;font-size:12px">⚖ ELO</span>'
+              +'<b style="color:#fff;font-size:15px">'+ev.elo+' - '+dep.elo+'</b>'
+              +'<span style="color:'+renk+';font-weight:800;font-size:13px;text-shadow:0 0 8px '+renk+'66">Fark '+(fark>0?'+':'')+fark+' '+yon+'</span></span>'
               +'<span style="display:flex;height:6px;border-radius:999px;overflow:hidden;margin:5px 10px 0;background:rgba(244,114,182,.35)">'
-              +'<span style="width:'+pay+'%;background:linear-gradient(90deg,#38BDF8,#4ADE80);border-radius:999px"></span></span></span>';
+              +'<span style="width:'+pay+'%;background:linear-gradient(90deg,#38BDF8,#4ADE80);border-radius:999px"></span></span>'
+              +'<span style="display:block;text-align:right;color:#8CA3C7;font-size:10px;font-weight:600;margin:2px 12px 0">'+kaynak+'</span></span>';
           }else{
             d.innerHTML='<span style="'+hap+'"><span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
               +'<span style="color:#FBBF24;font-weight:700">veri yok</span></span>';
