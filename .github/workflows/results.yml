@@ -1,4 +1,4 @@
-# SONUC ROBOTU V1 - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V2 - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -24,7 +24,7 @@ jobs:
           from datetime import datetime, timedelta
           from zoneinfo import ZoneInfo
 
-          LIGLER = {203,39,140,135,78,61,2,3,848,40,88}
+          LIGLER = {'Super Lig','Premier League','La Liga','Serie A','Bundesliga','Ligue 1','UEFA Champions League','UEFA Europa League','UEFA Europa Conference League','Championship','Eredivisie'}
           dun = (datetime.now(ZoneInfo('Europe/Istanbul')) - timedelta(days=1)).strftime('%Y-%m-%d')
           url = 'https://v3.football.api-sports.io/fixtures?date=' + dun + '&timezone=Europe/Istanbul'
           req = urllib.request.Request(url, headers={'x-apisports-key': os.environ['APIFOOTBALL_KEY']})
@@ -36,9 +36,11 @@ jobs:
           print('Tarih:', dun, '| Gelen mac:', len(veri.get('response', [])))
           if veri.get('errors'):
               print('API HATA:', veri['errors']); sys.exit(1)
+          from collections import Counter
+          print('Ligler:', Counter((m['league']['id'],m['league']['name'],m['fixture']['status']['short']) for m in veri.get('response',[])).most_common(20))
           maclar = []
           for m in veri.get('response', []):
-              if m['league']['id'] not in LIGLER: continue
+              if m['league']['name'] not in LIGLER: continue
               if m['fixture']['status']['short'] not in ('FT','AET','PEN'): continue
               maclar.append({
                   'tarih': dun,
