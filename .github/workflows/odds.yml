@@ -1,7 +1,10 @@
+# OTOMATIK V2 - 2 gunde bir 09:00
 name: Pinnacle Oran Guncelle
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 */2 * *'
 
 permissions:
   contents: write
@@ -31,9 +34,7 @@ jobs:
               'soccer_uefa_europa_conference_league',
               'soccer_efl_champ',
               'soccer_netherlands_eredivisie',
-              'soccer_portugal_primeira_liga',
-              'soccer_poland_ekstraklasa',
-          ]
+              ]
 
           maclar = []
           kalan = None
