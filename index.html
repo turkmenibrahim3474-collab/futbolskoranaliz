@@ -1558,7 +1558,7 @@ html,body{overflow-anchor:none!important}
           d.style.cssText='display:flex;justify-content:center;margin:4px 0 8px';
           var hap='display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(167,139,250,.14));border:1px solid rgba(125,211,252,.45);box-shadow:0 0 12px rgba(56,189,248,.18);font-size:14px';
           if(ev&&dep){
-            var fark=ev.elo-dep.elo;
+            var fark=ev.elo-dep.elo+(ev.hfa||50);
             var yon=fark>0?'ev sahibi':(fark<0?'deplasman':'denge');
             var af=Math.abs(fark);
             var renk=af<50?'#FBBF24':(af<150?'#A3E635':'#4ADE80');
@@ -1581,11 +1581,15 @@ html,body{overflow-anchor:none!important}
       }catch(e){}
     }
     function basla(csv){
-      csv.split(/\r?\n/).slice(1).forEach(function(satir){
+      var satirlar=csv.split(/\r?\n/);
+      var hfaVar=/hfa/.test(satirlar[0]||'');
+      satirlar.slice(1).forEach(function(satir){
         var p=satir.split(','); if(p.length<2) return;
-        var elo=parseInt(p[p.length-2],10); if(isNaN(elo)) return; var kaynak=p[p.length-1]||'';
-        var ad=p.slice(0,p.length-2).join(',');
-        var k=norm(ad); if(k&&!MAP[k]) MAP[k]={elo:elo,kaynak:kaynak};
+        var hfa=hfaVar?parseInt(p[p.length-1],10):NaN;
+        var kaynak=hfaVar?(p[p.length-2]||''):(p[p.length-1]||'');
+        var elo=parseInt(p[hfaVar?p.length-3:p.length-2],10); if(isNaN(elo)) return;
+        var ad=p.slice(0,hfaVar?p.length-3:p.length-2).join(',');
+        var k=norm(ad); if(k&&!MAP[k]) MAP[k]={elo:elo,kaynak:kaynak,hfa:isNaN(hfa)?50:hfa};
       });
       var liste=document.getElementById('liste');
       if(liste){ new MutationObserver(isle).observe(liste,{childList:true}); }
