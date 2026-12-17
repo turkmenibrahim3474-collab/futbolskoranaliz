@@ -1553,12 +1553,20 @@ html,body{overflow-anchor:none!important}
           d.style.cssText='display:flex;justify-content:center;margin:4px 0 8px';
           var hap='display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(167,139,250,.14));border:1px solid rgba(125,211,252,.45);box-shadow:0 0 12px rgba(56,189,248,.18);font-size:14px';
           if(ev&&dep){
-            var fark=ev-dep;
+            var fark=ev.elo-dep.elo;
             var yon=fark>0?'ev sahibi':(fark<0?'deplasman':'denge');
-            var renk=fark===0?'#CBD5E1':'#4ADE80';
-            d.innerHTML='<span style="'+hap+'"><span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
-              +'<b style="color:#fff;font-size:16px">'+ev+' - '+dep+'</b>'
-              +'<span style="color:'+renk+';font-weight:700">Fark '+(fark>0?'+':'')+fark+' '+yon+'</span></span>';
+            var af=Math.abs(fark);
+            var renk=af<50?'#FBBF24':(af<150?'#A3E635':'#4ADE80');
+            var kaynak=(ev.kaynak===dep.kaynak)?ev.kaynak:(ev.kaynak+' + '+dep.kaynak);
+            var pay=Math.max(6,Math.min(94,50+fark/8));
+            d.innerHTML='<span style="display:inline-block;min-width:min(92%,430px)">'
+              +'<span style="'+hap+';display:flex;justify-content:center">'
+              +'<span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
+              +'<b style="color:#fff;font-size:16px">'+ev.elo+' - '+dep.elo+'</b>'
+              +'<span style="color:'+renk+';font-weight:800;text-shadow:0 0 8px '+renk+'66">Fark '+(fark>0?'+':'')+fark+' '+yon+'</span>'
+              +'<span style="color:#8CA3C7;font-size:10px;font-weight:600">'+kaynak+'</span></span>'
+              +'<span style="display:flex;height:6px;border-radius:999px;overflow:hidden;margin:5px 10px 0;background:rgba(244,114,182,.35)">'
+              +'<span style="width:'+pay+'%;background:linear-gradient(90deg,#38BDF8,#4ADE80);border-radius:999px"></span></span></span>';
           }else{
             d.innerHTML='<span style="'+hap+'"><span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
               +'<span style="color:#FBBF24;font-weight:700">veri yok</span></span>';
@@ -1570,9 +1578,9 @@ html,body{overflow-anchor:none!important}
     function basla(csv){
       csv.split(/\r?\n/).slice(1).forEach(function(satir){
         var p=satir.split(','); if(p.length<2) return;
-        var elo=parseInt(p[p.length-2],10); if(isNaN(elo)) return;
+        var elo=parseInt(p[p.length-2],10); if(isNaN(elo)) return; var kaynak=p[p.length-1]||'';
         var ad=p.slice(0,p.length-2).join(',');
-        var k=norm(ad); if(k&&!MAP[k]) MAP[k]=elo;
+        var k=norm(ad); if(k&&!MAP[k]) MAP[k]={elo:elo,kaynak:kaynak};
       });
       var liste=document.getElementById('liste');
       if(liste){ new MutationObserver(isle).observe(liste,{childList:true}); }
