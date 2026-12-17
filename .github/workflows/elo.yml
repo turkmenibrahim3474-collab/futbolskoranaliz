@@ -20,6 +20,10 @@ jobs:
         run: |
           python3 - << 'PY'
           import csv, io, os, re, sys, unicodedata, urllib.request
+          from html.parser import HTMLParser
+
+          UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,text/csv,*/*'}
 
           def norm(s):
               s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
@@ -30,9 +34,11 @@ jobs:
 
           # 1) Ana kaynak: beyondELO
           try:
+              headers = dict(UA)
+              headers['X-API-Key'] = os.environ['BEYONDELO_KEY']
               req = urllib.request.Request(
                   'https://public-api.beyondelo.com/v1/datasets/club-ratings.csv',
-                  headers={'X-API-Key': os.environ['BEYONDELO_KEY']})
+                  headers=headers)
               text = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
               for r in csv.DictReader(io.StringIO(text)):
                   rows.append([r['name'], r['elo'], 'beyondELO'])
@@ -42,20 +48,50 @@ jobs:
               print('beyondELO cekilemedi:', e)
 
           # 2) Yedek kaynak: Club Elo Ranking sayfasi
+          class TableParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.rows = []
+                  self.row = None
+                  self.cell = None
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'tr':
+                      self.row = []
+                  elif tag in ('td', 'th') and self.row is not None:
+                      self.cell = ''
+              def handle_endtag(self, tag):
+                  if tag in ('td', 'th') and self.cell is not None:
+                      self.row.append(self.cell.strip())
+                      self.cell = None
+                  elif tag == 'tr' and self.row is not None:
+                      if self.row:
+                          self.rows.append(self.row)
+                      self.row = None
+              def handle_data(self, data):
+                  if self.cell is not None:
+                      self.cell += data
+
           try:
-              req = urllib.request.Request(
-                  'https://clubelo.com/Ranking',
-                  headers={'User-Agent': 'Mozilla/5.0'})
+              req = urllib.request.Request('https://clubelo.com/Ranking', headers=UA)
               html = urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'ignore')
-              found = re.findall(r'href="/[^"]+"[^>]*>([^<]+)</a>\s*</td>\s*<td[^>]*>([0-9]+(?:\.[0-9]+)?)</td>', html)
+              print('ClubElo sayfa boyu:', len(html))
+              parser = TableParser()
+              parser.feed(html)
+              found = []
+              for cells in parser.rows:
+                  for i in range(1, len(cells)):
+                      if re.fullmatch(r'[0-9]{3,4}(\.[0-9]+)?', cells[i]) and cells[i-1] and not cells[i-1].isdigit():
+                          found.append((cells[i-1], cells[i]))
+                          break
               added = 0
               for name, elo in found:
-                  name = name.strip()
-                  if name and norm(name) not in seen:
+                  if norm(name) not in seen:
                       rows.append([name, str(round(float(elo))), 'ClubElo'])
                       seen.add(norm(name))
                       added += 1
               print('ClubElo bulundu:', len(found), 'yedek eklendi:', added)
+              if not found:
+                  print('Sayfa basi:', re.sub(r'\s+', ' ', html[:500]))
           except Exception as e:
               print('ClubElo cekilemedi:', e)
 
