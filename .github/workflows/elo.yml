@@ -41,7 +41,7 @@ jobs:
                   headers=headers)
               text = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
               for r in csv.DictReader(io.StringIO(text)):
-                  rows.append([r['name'], r['elo'], 'beyondELO'])
+                  rows.append([r['name'], r['elo'], 'beyondELO', str(round(float(r.get('hfa') or 50)))])
                   seen.add(norm(r['name']))
               print('beyondELO:', len(rows), 'takim')
           except Exception as e:
@@ -86,7 +86,7 @@ jobs:
               added = 0
               for name, elo in found:
                   if norm(name) not in seen:
-                      rows.append([name, str(round(float(elo))), 'ClubElo'])
+                      rows.append([name, str(round(float(elo))), 'ClubElo', ''])
                       seen.add(norm(name))
                       added += 1
               print('ClubElo bulundu:', len(found), 'yedek eklendi:', added)
@@ -101,7 +101,7 @@ jobs:
 
           with open('elo.csv', 'w', newline='', encoding='utf-8') as f:
               w = csv.writer(f)
-              w.writerow(['takim', 'elo', 'kaynak'])
+              w.writerow(['takim', 'elo', 'kaynak', 'hfa'])
               w.writerows(rows)
           print('Toplam:', len(rows), 'takim yazildi')
           PY
