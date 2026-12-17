@@ -1550,12 +1550,18 @@ html,body{overflow-anchor:none!important}
           var ev=bul(par[0].trim()), dep=bul(par[1].trim());
           var d=document.createElement('div');
           d.className='fsaEloSatir';
-          d.style.cssText='font-size:12px;color:#9FB3D9;margin:2px 0 6px;letter-spacing:.2px';
+          d.style.cssText='display:flex;justify-content:center;margin:4px 0 8px';
+          var hap='display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(167,139,250,.14));border:1px solid rgba(125,211,252,.45);box-shadow:0 0 12px rgba(56,189,248,.18);font-size:14px';
           if(ev&&dep){
             var fark=ev-dep;
-            d.textContent='Elo: '+ev+' - '+dep+' · Fark '+(fark>0?'+':'')+fark+(fark>0?' ev sahibi':(fark<0?' deplasman':''));
+            var yon=fark>0?'ev sahibi':(fark<0?'deplasman':'denge');
+            var renk=fark===0?'#CBD5E1':'#4ADE80';
+            d.innerHTML='<span style="'+hap+'"><span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
+              +'<b style="color:#fff;font-size:16px">'+ev+' - '+dep+'</b>'
+              +'<span style="color:'+renk+';font-weight:700">Fark '+(fark>0?'+':'')+fark+' '+yon+'</span></span>';
           }else{
-            d.textContent='Elo: veri yok';
+            d.innerHTML='<span style="'+hap+'"><span style="color:#7DD3FC;font-weight:800;letter-spacing:1.5px;font-size:12px">⚖ ELO</span>'
+              +'<span style="color:#FBBF24;font-weight:700">veri yok</span></span>';
           }
           h.insertAdjacentElement('afterend',d);
         });
