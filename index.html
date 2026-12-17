@@ -153,6 +153,35 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
   <div id="fsaTopListe"></div>
   <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🔍 Maç Ara ▼ — listeyi aç</button>
 </div>
+<!-- DUNKU SONUCLAR V1 -->
+<div id="fsaDunku" style="margin:8px 12px 0 12px">
+  <button id="fsaDunkuBtn" onclick="fsaDunkuAcKapa()" style="width:100%;padding:10px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:13px;cursor:pointer">📋 Dünkü Sonuçlar ▾</button>
+  <div id="fsaDunkuListe" style="display:none;margin-top:6px;border:1px solid #3F1220;border-radius:12px;background:#0B0714;padding:8px 10px;font-size:13px;color:#E5E7EB"></div>
+</div>
+<script>
+var fsaDunkuYuklendi=false;
+function fsaDunkuAcKapa(){
+  var l=document.getElementById('fsaDunkuListe'), b=document.getElementById('fsaDunkuBtn');
+  var acik=l.style.display!=='none';
+  l.style.display=acik?'none':'block';
+  b.textContent=acik?'📋 Dünkü Sonuçlar ▾':'📋 Dünkü Sonuçlar ▴';
+  if(!acik && !fsaDunkuYuklendi){ fsaDunkuYukle(); }
+}
+function fsaDunkuYukle(){
+  var l=document.getElementById('fsaDunkuListe');
+  l.innerHTML='Yükleniyor...';
+  fetch('results.json?v='+Date.now()).then(function(r){return r.json();}).then(function(maclar){
+    fsaDunkuYuklendi=true;
+    if(!maclar || !maclar.length){ l.innerHTML='Dün biten maç bulunamadı.'; return; }
+    var html='', sonLig='';
+    maclar.forEach(function(m){
+      if(m.lig!==sonLig){ sonLig=m.lig; html+='<div style="margin:8px 0 4px 0;color:#FDA4AF;font-weight:800;font-size:12px">'+m.lig+'</div>'; }
+      html+='<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #1F2937"><span>'+m.ev+' - '+m.dep+'</span><b style="color:#fff;white-space:nowrap">'+m.evGol+'-'+m.depGol+'</b></div>';
+    });
+    l.innerHTML=html;
+  }).catch(function(){ l.innerHTML='Sonuçlar yüklenemedi.'; });
+}
+</script>
 <script>
 function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
 window.addEventListener('scroll', function(){ var b=document.getElementById('fsaTopBul'); if(!b) return; if(window.scrollY>220 && !b.classList.contains('kivrildi')){ b.classList.add('kivrildi'); document.getElementById('fsaTopKapat').textContent='🔍 Maç Ara ▼ — listeyi aç'; } }, {passive:true});
