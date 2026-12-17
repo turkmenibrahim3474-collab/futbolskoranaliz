@@ -1,4 +1,4 @@
-# SONUC ROBOTU V3 - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V4 - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -41,7 +41,11 @@ jobs:
           maclar = []
           for m in veri.get('response', []):
               if m['league']['id'] not in LIGLER: continue
-              if m['fixture']['status']['short'] not in ('FT','AET','PEN'): continue
+              durum = m['fixture']['status']['short']
+              if durum not in ('FT','AET','PEN'):
+                  bas = datetime.fromisoformat(m['fixture']['date'])
+                  gecen = (datetime.now(ZoneInfo('Europe/Istanbul')) - bas).total_seconds()/3600
+                  if not (durum in ('2H','ET','BT','P') and gecen > 4): continue
               maclar.append({
                   'tarih': dun,
                   'lig': m['league']['name'],
