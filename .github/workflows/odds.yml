@@ -1,0 +1,88 @@
+name: Pinnacle Oran Guncelle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  odds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pinnacle oranlarini cek
+        env:
+          ODDS_KEY: ${{ secrets.ODDS_KEY }}
+        run: |
+          python3 - << 'PY'
+          import json, os, sys, urllib.request, urllib.error
+
+          LIGLER = [
+              'soccer_turkey_super_league',
+              'soccer_epl',
+              'soccer_spain_la_liga',
+              'soccer_italy_serie_a',
+              'soccer_germany_bundesliga',
+              'soccer_france_ligue_one',
+              'soccer_uefa_champs_league',
+              'soccer_uefa_europa_league',
+              'soccer_uefa_europa_conference_league',
+              'soccer_efl_champ',
+              'soccer_netherlands_eredivisie',
+              ]
+
+          maclar = []
+          kalan = None
+          for lig in LIGLER:
+              url = ('https://api.the-odds-api.com/v4/sports/' + lig +
+                     '/odds/?apiKey=' + os.environ['ODDS_KEY'] +
+                     '&regions=eu&markets=h2h,totals&oddsFormat=decimal&bookmakers=pinnacle')
+              try:
+                  with urllib.request.urlopen(url, timeout=60) as r:
+                      kalan = r.headers.get('x-requests-remaining')
+                      veri = json.loads(r.read().decode('utf-8'))
+              except urllib.error.HTTPError as e:
+                  print(lig, 'HATA', e.code, e.read().decode('utf-8', 'ignore')[:200])
+                  continue
+              except Exception as e:
+                  print(lig, 'HATA', e)
+                  continue
+              sayi = 0
+              for m in veri:
+                  ev, dep = m.get('home_team'), m.get('away_team')
+                  kayit = {'ev': ev, 'dep': dep, 'tarih': m.get('commence_time'),
+                           'lig': lig, 'ms1': None, 'msx': None, 'ms2': None,
+                           'ust': None, 'alt': None}
+                  for bk in m.get('bookmakers', []):
+                      if bk.get('key') != 'pinnacle':
+                          continue
+                      for pazar in bk.get('markets', []):
+                          for o in pazar.get('outcomes', []):
+                              if pazar['key'] == 'h2h':
+                                  if o['name'] == ev: kayit['ms1'] = o['price']
+                                  elif o['name'] == dep: kayit['ms2'] = o['price']
+                                  elif o['name'] == 'Draw': kayit['msx'] = o['price']
+                              elif pazar['key'] == 'totals' and o.get('point') == 2.5:
+                                  if o['name'] == 'Over': kayit['ust'] = o['price']
+                                  elif o['name'] == 'Under': kayit['alt'] = o['price']
+                  if kayit['ms1'] and kayit['msx'] and kayit['ms2']:
+                      maclar.append(kayit); sayi += 1
+              print(lig, ':', sayi, 'mac')
+
+          print('Toplam:', len(maclar), 'mac | Kalan kredi:', kalan)
+          if not maclar:
+              print('Hic mac gelmedi, eski odds.json korunuyor')
+              sys.exit(1)
+          with open('odds.json', 'w', encoding='utf-8') as f:
+              json.dump(maclar, f, ensure_ascii=False)
+          PY
+
+      - name: Degistiyse kaydet
+        run: |
+          git config user.name "odds-robot"
+          git config user.email "odds-robot@users.noreply.github.com"
+          git add odds.json
+          git diff --cached --quiet || git commit -m "Pinnacle oranlari guncellendi"
+          git push
