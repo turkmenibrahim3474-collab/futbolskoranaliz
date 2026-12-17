@@ -1,0 +1,46 @@
+name: Elo Guncelle
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  elo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: beyondELO listesini indir
+        env:
+          BEYONDELO_KEY: ${{ secrets.BEYONDELO_KEY }}
+        run: |
+          curl -f -o elo-ham.csv "https://public-api.beyondelo.com/v1/datasets/club-ratings.csv" -H "X-API-Key: $BEYONDELO_KEY"
+          head -5 elo-ham.csv
+          wc -l elo-ham.csv
+
+      - name: elo.csv olarak kaydet
+        run: |
+          python3 - << 'PY'
+          import csv
+          with open('elo-ham.csv', encoding='utf-8') as f:
+              rows = list(csv.DictReader(f))
+          with open('elo.csv', 'w', newline='', encoding='utf-8') as f:
+              w = csv.writer(f)
+              w.writerow(['takim', 'elo', 'kaynak'])
+              for r in rows:
+                  w.writerow([r['name'], r['elo'], 'beyondELO'])
+          print(len(rows), 'takim yazildi')
+          PY
+          rm elo-ham.csv
+
+      - name: Degistiyse kaydet
+        run: |
+          git config user.name "elo-robot"
+          git config user.email "elo-robot@users.noreply.github.com"
+          git add elo.csv
+          git diff --cached --quiet || git commit -m "Elo guncellendi"
+          git push
