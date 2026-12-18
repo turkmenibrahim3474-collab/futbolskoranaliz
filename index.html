@@ -2409,8 +2409,8 @@ html,body{overflow-x:hidden!important}
     });
     var yeni={}; gelecek.forEach(function(m){if(m.ms1)yeni[norm(m.ev)+norm(m.dep)]=m.ms1;});
     if(!Object.keys(eski).length)localStorage.setItem('fsaOddsSnap',JSON.stringify(yeni));
-    var firtina=gelecek.filter(function(m){return m.ust&&m.ust<=1.80;}).sort(function(a,b){return a.ust-b.ust;}).slice(0,3);
-    var sur=gelecek.filter(function(m){return m.alt&&m.alt<=1.80;}).sort(function(a,b){return a.alt-b.alt;}).slice(0,3);
+    var firtina=gelecek.filter(function(m){return m.ust&&m.ust<=1.95;}).sort(function(a,b){return a.ust-b.ust;}).slice(0,3);
+    var sur=gelecek.filter(function(m){return m.alt&&m.alt<=1.95;}).sort(function(a,b){return a.alt-b.alt;}).slice(0,3);
     var asansor=gelecek.filter(function(m){return (m.lig||'').indexOf('champ')>-1;}).slice(0,3);
     var seri=seriBozucu();
     var def=defter();
@@ -2494,4 +2494,8 @@ html,body{overflow-x:hidden!important}
   }).catch(function(){});
 })();
 </script>
+<style>
+/* V86: panel basligi sabit, cakisma yok */
+#fsaAsistanPanel>div:first-child{position:sticky;top:-14px;background:#12082B;z-index:5;padding:10px 0 8px;margin:-6px 0 4px}
+</style>
 </body></html>
