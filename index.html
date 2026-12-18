@@ -2440,4 +2440,58 @@ html,body{overflow-x:hidden!important}
   fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(ciz).catch(function(){ciz([]);});
 })();
 </script>
+
+<script>
+/* V85: defter sonuc takibi - results.json ile eslestir */
+(function(){
+  function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  function sonucBul(sonuclar,ev,dep){
+    return sonuclar.find(function(m){
+      var a=norm(m.ev),b=norm(m.dep),x=norm(ev),y=norm(dep);
+      return (a.indexOf(x)>-1||x.indexOf(a)>-1)&&(b.indexOf(y)>-1||y.indexOf(b)>-1);
+    });
+  }
+  function legTuttuMu(leg,s){
+    var toplam=s.evGol+s.depGol;
+    if(leg.tip==='MS 1')return s.evGol>s.depGol;
+    if(leg.tip==='MS 2')return s.depGol>s.evGol;
+    if(leg.tip==='2.5 ÜST')return toplam>=3;
+    if(leg.tip==='2.5 ALT')return toplam<=2;
+    var m=leg.tip.match(/(EV|DEP) ([+-]\d+\.5)/);
+    if(m){var fark=m[1]==='EV'?s.evGol-s.depGol:s.depGol-s.evGol;return fark+parseFloat(m[2])>0;}
+    return null;
+  }
+  fetch('results.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(sonuclar){
+    // arsivle: robot sadece dunku verir, site biriktirir
+    var arsiv=[]; try{arsiv=JSON.parse(localStorage.getItem('fsaSonucArsiv')||'[]');}catch(e){}
+    sonuclar.forEach(function(s){
+      if(!arsiv.some(function(a){return norm(a.ev)===norm(s.ev)&&norm(a.dep)===norm(s.dep)&&a.tarih===s.tarih;}))arsiv.push(s);
+    });
+    localStorage.setItem('fsaSonucArsiv',JSON.stringify(arsiv.slice(-300)));
+    // defteri degerlendir
+    var satirlar=[],tutan=0,toplamKupon=0;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i); if(!k||k.indexOf('fsaMedKupon_')!==0)continue;
+      var kupon=null; try{kupon=JSON.parse(localStorage.getItem(k));}catch(e){}
+      if(!kupon||!kupon.maclar)continue;
+      var durumlar=kupon.maclar.map(function(leg){
+        var s=sonucBul(arsiv,leg.ev,leg.dep);
+        if(!s)return '⏳';
+        var t2=legTuttuMu(leg,s); return t2===null?'?':(t2?'✅':'❌');
+      });
+      var bitti=durumlar.every(function(x){return x==='✅'||x==='❌';});
+      if(bitti){toplamKupon++;if(durumlar.every(function(x){return x==='✅';}))tutan++;}
+      satirlar.push(k.replace('fsaMedKupon_','')+' '+durumlar.join(' ')+(bitti?(durumlar.every(function(x){return x==='✅';})?' KUPON TUTTU':''):''));
+    }
+    satirlar.sort().reverse();
+    var kutular=document.querySelectorAll('.fsaEkKutu');
+    kutular.forEach(function(kutu){
+      if(kutu.textContent.indexOf('Medyum Defteri')>-1){
+        var oran=toplamKupon?('İsabet: '+toplamKupon+' kuponda '+tutan+' tuttu'):'Sonuç bekleyen kuponlar ⏳ ile işaretli';
+        kutu.innerHTML='<b>📓 Medyum Defteri</b><br>'+oran+'<br>'+(satirlar.slice(0,5).join('<br>')||'Henüz kayıt yok');
+      }
+    });
+  }).catch(function(){});
+})();
+</script>
 </body></html>
