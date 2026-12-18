@@ -1,10 +1,7 @@
-# OTOMATIK V2 - 2 gunde bir 09:00
 name: Pinnacle Oran Guncelle
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 */2 * *'
 
 permissions:
   contents: write
@@ -34,14 +31,16 @@ jobs:
               'soccer_uefa_europa_conference_league',
               'soccer_efl_champ',
               'soccer_netherlands_eredivisie',
-              ]
+              'soccer_portugal_primeira_liga',
+              'soccer_poland_ekstraklasa',
+          ]
 
           maclar = []
           kalan = None
           for lig in LIGLER:
               url = ('https://api.the-odds-api.com/v4/sports/' + lig +
                      '/odds/?apiKey=' + os.environ['ODDS_KEY'] +
-                     '&regions=eu&markets=h2h,totals&oddsFormat=decimal&bookmakers=pinnacle')
+                     '&regions=eu&markets=h2h,totals,totals_h1,h2h_h1&oddsFormat=decimal&bookmakers=pinnacle')
               try:
                   with urllib.request.urlopen(url, timeout=60) as r:
                       kalan = r.headers.get('x-requests-remaining')
@@ -57,7 +56,7 @@ jobs:
                   ev, dep = m.get('home_team'), m.get('away_team')
                   kayit = {'ev': ev, 'dep': dep, 'tarih': m.get('commence_time'),
                            'lig': lig, 'ms1': None, 'msx': None, 'ms2': None,
-                           'ust': None, 'alt': None}
+                           'ust': None, 'alt': None, 'iyUst15': None, 'iyAlt15': None, 'iy1': None, 'iyx': None, 'iy2': None}
                   for bk in m.get('bookmakers', []):
                       if bk.get('key') != 'pinnacle':
                           continue
