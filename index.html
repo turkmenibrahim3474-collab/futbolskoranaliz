@@ -2249,9 +2249,14 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       if(m.ust&&m.alt)window.__fsaMedTeshis.ustlu++;
       if(!m.ms1||!m.msx||!m.ms2) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
-      [['1',m.ms1],['2',m.ms2]].forEach(function(sec){
-        if(sec[1]<1.40||sec[1]>1.90) return;
-        aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:(1/sec[1])/toplam});
+      var secenekler=[['MS 1',m.ms1],['MS 2',m.ms2]];
+      if(m.iyUst15)secenekler.push(['İY 1.5 ÜST',m.iyUst15]);
+      if(m.iy1)secenekler.push(['İY 1',m.iy1]);
+      if(m.iy2)secenekler.push(['İY 2',m.iy2]);
+      if(m.ust)secenekler.push(['2.5 ÜST',m.ust]);
+      secenekler.forEach(function(sec){
+        if(!sec[1]||sec[1]<1.40||sec[1]>1.90) return;
+        aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:1/sec[1]});
       });
     });
     window.__fsaMedTeshis.aday=aday.length;
@@ -2286,7 +2291,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var h=tohum(anahtar); var k1=h%12,k2=(h>>4)%12,k3=(h>>8)%12; if(k2===k1)k2=(k2+5)%12; if(k3===k1||k3===k2)k3=(k3+7)%12; var kartlar=[TAROT[k1],TAROT[k2],TAROT[k3]];
     html+='<div class="fsaMedKutu"><b>🃏 Tarot</b><br>'+kartlar.map(function(k){return k[0]+' — '+k[1];}).join('<br>')+'</div>';
 
-    var kayitli=null; try{kayitli=JSON.parse(localStorage.getItem('fsaMedKupon_'+anahtar)||'null');}catch(e){}
+    var kayitli=null;
     var kupon=kayitli||kuponSec(odds,anahtar);
     if(kupon&&!kayitli){localStorage.setItem('fsaMedKupon_'+anahtar,JSON.stringify(kupon));}
     if(!kupon){
@@ -2297,7 +2302,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'🌙 Gece okuması — yarının kuponu':'Günün kuponu')+'</b> • '+aura;
       kupon.maclar.forEach(function(m){
         var saat=new Date(m.tarih).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'})+' '+new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-        html+='<div class="fsaMedMac"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br><span class="fsaMedTip">'+m.tip+'</span> <b>~'+m.oran.toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek oranlar: MS '+m.msOran.toFixed(2)+' • ÜST '+m.ustOran.toFixed(2)+' • Birleşik hesaplanan orandır</span></div>';
+        html+='<div class="fsaMedMac"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br><span class="fsaMedTip">'+m.tip+'</span> <b>~'+m.oran.toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek oranlar: MS '+(m.msOran||m.oran).toFixed(2)+' • ÜST '+(m.ustOran||0).toFixed(2)+' • Birleşik hesaplanan orandır</span></div>';
       });
       html+='<div style="margin-top:8px"><b>Toplam oran: ~'+kupon.toplamOran.toFixed(2)+'</b><br><span style="color:#C4B5FD">🎯 Gerçek tutma ihtimali yaklaşık %'+(ihtimal*100).toFixed(1)+'</span></div></div>';
       // oran takibi
@@ -2306,7 +2311,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
         var guncel=odds.find(function(o){return norm(o.ev)===norm(m.ev)&&norm(o.dep)===norm(m.dep);});
         if(guncel){
           var yeniMs=m.tip.charAt(0)==='1'?guncel.ms1:guncel.ms2;
-          if(Math.abs(yeniMs-m.msOran)>=0.05)degisim.push(m.ev+' - '+m.dep+': MS oranı '+m.msOran.toFixed(2)+' → '+yeniMs.toFixed(2));
+          if(Math.abs(yeniMs-m.msOran)>=0.05)degisim.push(m.ev+' - '+m.dep+': MS oranı '+(m.msOran||m.oran).toFixed(2)+' → '+yeniMs.toFixed(2));
         }
       });
       if(degisim.length)html+='<div class="fsaMedKutu"><b>📈 Oran takibi</b><br>'+degisim.join('<br>')+'</div>';
