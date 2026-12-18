@@ -2354,4 +2354,90 @@ html,body{overflow-x:hidden!important}
 /* V83: logo ustundeki kararti katmani kaldir */
 #fsaLogo .fsaOyuncu{display:none!important}
 </style>
+
+<style>
+#fsaEkstra{margin-bottom:12px;color:#EDE9FE}
+.fsaEkKutu{background:linear-gradient(180deg,#14102E,#0D0A24);border:1px solid #4C1D95;border-radius:14px;padding:10px 12px;margin-top:9px;font-size:12.5px;line-height:1.55;text-align:center}
+.fsaEkKutu b{color:#FCD34D}
+#fsaEkstra button{width:100%;padding:11px;border:none;border-radius:999px;font-weight:900;cursor:pointer;margin-top:9px;background:linear-gradient(90deg,#B45309,#7C3AED);color:#fff}
+#fsaRuhYuz{position:absolute;bottom:-4px;left:-4px;width:24px;height:24px;border-radius:50%;background:#1B1035;border:2px solid #B45309;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:2}
+</style>
+<script>
+(function(){
+  var panel=document.getElementById('fsaAsistanPanel'); if(!panel)return;
+  var d=document.createElement('div'); d.id='fsaEkstra';
+  panel.insertBefore(d,document.getElementById('fsaMedyum').nextSibling);
+  function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  function kartlar(){return Array.from(document.querySelectorAll('#liste .card'));}
+  function ruhHali(){
+    var guvenler=[];
+    kartlar().forEach(function(k){var m=(k.textContent||'').match(/Güven\s*%(\d+)/);if(m)guvenler.push(+m[1]);});
+    if(!guvenler.length)return['😐','Kart yok, ruh hali nötr'];
+    var ort=guvenler.reduce(function(s,x){return s+x;},0)/guvenler.length;
+    if(ort>=65)return['😄','Kartlar güvenli, keyfi yerinde (ort. %'+Math.round(ort)+')'];
+    if(ort>=55)return['🙂','Dengeli gün (ort. %'+Math.round(ort)+')'];
+    return['😰','Riskli kartlar, terliyor (ort. %'+Math.round(ort)+')'];
+  }
+  function seriBozucu(){
+    var bulunan=[];
+    kartlar().forEach(function(k){
+      var baslik=k.querySelector('h2'); if(!baslik)return;
+      var metin=k.textContent||'';
+      if(/G\s*G\s*G/.test(metin))bulunan.push(baslik.textContent.trim());
+    });
+    return bulunan.slice(0,3);
+  }
+  function defter(){
+    var kayitlar=[];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('fsaMedKupon_')===0)kayitlar.push(k.replace('fsaMedKupon_',''));}
+    kayitlar.sort().reverse();
+    return kayitlar.slice(0,5);
+  }
+  function ciz(odds){
+    var simdi=Date.now();
+    var gelecek=odds.filter(function(m){var z=new Date(m.tarih).getTime();return z>simdi&&z<simdi+7*86400000;});
+    var ruh=ruhHali();
+    var balon=document.getElementById('fsaAsistanBalon');
+    if(balon&&!document.getElementById('fsaRuhYuz')){var y=document.createElement('span');y.id='fsaRuhYuz';balon.appendChild(y);}
+    var yuz=document.getElementById('fsaRuhYuz'); if(yuz)yuz.textContent=ruh[0];
+    // dedektif
+    var eski={}; try{eski=JSON.parse(localStorage.getItem('fsaOddsSnap')||'{}');}catch(e){}
+    var dusen=[];
+    gelecek.forEach(function(m){
+      var k=norm(m.ev)+norm(m.dep);
+      if(eski[k]&&m.ms1&&eski[k]-m.ms1>=0.10)dusen.push(m.ev+' - '+m.dep+': '+eski[k].toFixed(2)+' → '+m.ms1.toFixed(2));
+    });
+    var yeni={}; gelecek.forEach(function(m){if(m.ms1)yeni[norm(m.ev)+norm(m.dep)]=m.ms1;});
+    if(!Object.keys(eski).length)localStorage.setItem('fsaOddsSnap',JSON.stringify(yeni));
+    var firtina=gelecek.filter(function(m){return m.ust&&m.ust<=1.80;}).sort(function(a,b){return a.ust-b.ust;}).slice(0,3);
+    var sur=gelecek.filter(function(m){return m.alt&&m.alt<=1.80;}).sort(function(a,b){return a.alt-b.alt;}).slice(0,3);
+    var asansor=gelecek.filter(function(m){return (m.lig||'').indexOf('champ')>-1;}).slice(0,3);
+    var seri=seriBozucu();
+    var def=defter();
+    var unvan=def.length>=10?'Usta Medyum':(def.length>=4?'Kalfa Medyum':'Çırak Medyum');
+    var u=document.getElementById('fsaMedUnvan'); if(u)u.textContent=unvan;
+    function liste(arr,fn){return arr.length?arr.map(fn).join('<br>'):'Şu an yok';}
+    d.innerHTML=
+    '<div class="fsaEkKutu"><b>🎭 Ruh Hali</b> '+ruh[0]+'<br>'+ruh[1]+'</div>'+
+    '<div class="fsaEkKutu"><b>🕵️ Dedektif</b><br>'+(dusen.length?dusen.join('<br>'):'Oranı aniden düşen maç yok')+'</div>'+
+    '<div class="fsaEkKutu"><b>🌪️ Fırtına Uyarısı</b><br>'+liste(firtina,function(m){return m.ev+' - '+m.dep+' • 2.5 ÜST '+m.ust.toFixed(2);})+'</div>'+
+    '<div class="fsaEkKutu"><b>🏰 Sur Duvarı</b><br>'+liste(sur,function(m){return m.ev+' - '+m.dep+' • 2.5 ALT '+m.alt.toFixed(2);})+'</div>'+
+    '<div class="fsaEkKutu"><b>🎢 Asansör</b> (Championship)<br>'+liste(asansor,function(m){return m.ev+' - '+m.dep;})+'</div>'+
+    '<div class="fsaEkKutu"><b>🧲 Seri Bozucu</b><br>'+(seri.length?seri.join('<br>'):'Serisi tehlikede kart yok')+'</div>'+
+    '<div class="fsaEkKutu"><b>📓 Medyum Defteri</b> • '+unvan+'<br>'+(def.length?def.join('<br>'):'Henüz kayıt yok')+'</div>'+
+    '<button id="fsaKuponResim">📸 Kupon Resmini İndir</button>';
+    document.getElementById('fsaKuponResim').onclick=function(){
+      var med=document.getElementById('fsaMedyum'); if(!med)return;
+      var satirlar=med.innerText.split('\n').filter(function(s){return s.trim();}).slice(0,28);
+      var cv=document.createElement('canvas'); cv.width=720; cv.height=80+satirlar.length*34;
+      var cx=cv.getContext('2d'); cx.fillStyle='#12082B'; cx.fillRect(0,0,cv.width,cv.height);
+      cx.strokeStyle='#B45309'; cx.lineWidth=6; cx.strokeRect(8,8,cv.width-16,cv.height-16);
+      cx.fillStyle='#EDE9FE'; cx.font='bold 24px system-ui'; cx.textAlign='center';
+      satirlar.forEach(function(s,i){cx.fillText(s.slice(0,44),360,58+i*34);});
+      var a=document.createElement('a'); a.download='medyum-kupon.png'; a.href=cv.toDataURL('image/png'); a.click();
+    };
+  }
+  fetch('odds.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(ciz).catch(function(){ciz([]);});
+})();
+</script>
 </body></html>
