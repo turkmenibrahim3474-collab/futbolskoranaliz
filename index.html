@@ -2054,4 +2054,54 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   uygula();
 })();
 </script>
+<style>
+/* V67: takim armalari + degrade isim + ikon daireleri */
+.fsaBaslik{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.fsaArma{display:inline-flex;align-items:center;justify-content:center;width:38px;height:42px;flex:0 0 38px;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);clip-path:polygon(50% 0,100% 12%,100% 62%,50% 100%,0 62%,0 12%);border:none}
+.fsaEvAd{background:linear-gradient(90deg,#FCA5A5,#EF4444,#FDE68A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fsaDepAd{background:linear-gradient(90deg,#93C5FD,#3B82F6,#A5F3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fsaVsTop{font-size:17px}
+.fsaIkon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 26px;border-radius:50%;font-size:14px;background:radial-gradient(circle at 35% 30%,#475569,#1E293B);border:1px solid #475569}
+</style>
+<script>
+(function(){
+  var renkler=[['#DC2626','#7F1D1D'],['#2563EB','#1E3A8A'],['#16A34A','#14532D'],['#D97706','#78350F'],['#9333EA','#581C87'],['#0891B2','#164E63'],['#DB2777','#831843'],['#65A30D','#365314']];
+  function arma(takim){
+    var harf=takim.trim().split(/\s+/).slice(0,2).map(function(k){return k.charAt(0).toUpperCase();}).join('');
+    var toplam=0; for(var i=0;i<takim.length;i++)toplam+=takim.charCodeAt(i);
+    var r=renkler[toplam%renkler.length];
+    return '<span class="fsaArma" style="background:linear-gradient(160deg,'+r[0]+','+r[1]+')">'+harf+'</span>';
+  }
+  function uygula(){
+    document.querySelectorAll('#liste .card h2').forEach(function(h){
+      if(h.dataset.fsaBaslik) return;
+      var parcalar=h.textContent.split(/\s+vs\s+/i);
+      if(parcalar.length!==2) return;
+      h.dataset.fsaBaslik='1';
+      h.classList.add('fsaBaslik');
+      h.innerHTML=arma(parcalar[0])+'<span class="fsaEvAd">'+parcalar[0].trim()+'</span><span class="fsaVsTop">⚽</span><span class="fsaDepAd">'+parcalar[1].trim()+'</span>'+arma(parcalar[1]);
+    });
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      if(s.dataset.fsaIkon) return;
+      var ilk=s.firstChild;
+      if(ilk && ilk.nodeType===3 && ilk.textContent.trim()){
+        s.dataset.fsaIkon='1';
+        var sp=document.createElement('span'); sp.className='fsaIkon'; sp.textContent=ilk.textContent.trim();
+        s.replaceChild(sp,ilk);
+      }
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
+<style>
+/* V67b: ikon dairesi ezilmesin, baslik bir tik kucuk */
+.fsaSatir .fsaIkon{flex:0 0 26px!important;width:26px!important;height:26px!important}
+#liste .card h2.fsaBaslik{font-size:20px}
+</style>
+<style>
+/* V67c: uzun satir ikonu da daire kalsin */
+.fsaSatir.fsaUzun>.fsaIkon{width:26px!important;height:26px!important;flex:0 0 26px!important}
+</style>
 </body></html>
