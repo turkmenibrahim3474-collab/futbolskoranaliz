@@ -2320,12 +2320,17 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   var yollar=['odds.json','https://turkmenibrahim3474-collab.github.io/futbolskoranaliz/odds.json','https://raw.githubusercontent.com/turkmenibrahim3474-collab/futbolskoranaliz/main/odds.json','https://raw.githubusercontent.com/turkmenibrahim3474-collab/futbolskoranaliz/master/odds.json'];
   function dene(i){
     if(i>=yollar.length){
-      document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.<br><span style="color:#A78BFA;font-size:11px">İnterneti kontrol edip paneli kapatıp tekrar açın.</span></div>';
+      document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.<br><span style="color:#A78BFA;font-size:11px">'+((window.__fsaMedHata||[]).join(' • '))+'</span></div>';
       return;
     }
-    fetch(yollar[i]+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(ciz).catch(function(){setTimeout(function(){dene(i+1);},700);});
+    fetch(yollar[i]+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(ciz).catch(function(e){window.__fsaMedHata=(window.__fsaMedHata||[]);window.__fsaMedHata.push((i+1)+'. yol: '+(e&&e.message?e.message:e));setTimeout(function(){dene(i+1);},700);});
   }
   dene(0);
 })();
 </script>
+<style>
+/* V77: logo bozulma duzeltme */
+#fsaLogo{background-size:contain!important;background-repeat:no-repeat!important;background-position:center center!important;background-color:#050914!important}
+html,body{overflow-x:hidden!important}
+</style>
 </body></html>
