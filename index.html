@@ -1851,4 +1851,30 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   },300);
 })();
 </script>
+<style>
+/* V62: ust bolum sikistirma - aralik 8px, butonlar bir tik ince, kart araligina dokunulmadi */
+#fsaLogo{margin-bottom:0!important}
+#fsaTopBul{padding:6px 12px 4px!important;margin:0 -12px 8px!important}
+#fsaTopBulAra{padding:10px 16px 10px 44px!important;font-size:14px!important}
+#fsaTopLigler{margin-top:6px!important;padding:0 2px 2px!important}
+.fsaTopLigBtn,.fsaTopGunBtn{padding:6px 11px!important}
+#fsaTopKapat{padding:6px!important;margin-top:6px!important}
+#fsaCanliBtn,#fsaDunkuBtn{padding:8px 6px!important}
+#fsaMotor{margin-top:8px!important}
+</style>
+<script>
+(function(){
+  var d=0;
+  var z=setInterval(function(){
+    d++;
+    var b=document.getElementById('fsaCanliBtn');
+    if(b && b.parentNode){
+      b.parentNode.style.marginTop='0';
+      b.parentNode.style.marginBottom='0';
+      b.parentNode.style.gap='8px';
+    }
+    if(b || d>30) clearInterval(z);
+  },300);
+})();
+</script>
 </body></html>
