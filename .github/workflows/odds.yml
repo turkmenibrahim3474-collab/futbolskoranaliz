@@ -40,7 +40,7 @@ jobs:
           for lig in LIGLER:
               url = ('https://api.the-odds-api.com/v4/sports/' + lig +
                      '/odds/?apiKey=' + os.environ['ODDS_KEY'] +
-                     '&regions=eu&markets=h2h,totals,totals_h1,h2h_h1&oddsFormat=decimal&bookmakers=pinnacle')
+                     '&regions=eu&markets=h2h,totals,spreads&oddsFormat=decimal&bookmakers=pinnacle')
               try:
                   with urllib.request.urlopen(url, timeout=60) as r:
                       kalan = r.headers.get('x-requests-remaining')
@@ -56,7 +56,7 @@ jobs:
                   ev, dep = m.get('home_team'), m.get('away_team')
                   kayit = {'ev': ev, 'dep': dep, 'tarih': m.get('commence_time'),
                            'lig': lig, 'ms1': None, 'msx': None, 'ms2': None,
-                           'ust': None, 'alt': None, 'iyUst15': None, 'iyAlt15': None, 'iy1': None, 'iyx': None, 'iy2': None}
+                           'ust': None, 'alt': None, 'hEv': None, 'hEvPuan': None, 'hDep': None, 'hDepPuan': None}
                   for bk in m.get('bookmakers', []):
                       if bk.get('key') != 'pinnacle':
                           continue
