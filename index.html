@@ -2243,15 +2243,15 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var simdi=Date.now(), aday=[];
     maclar.forEach(function(m){
       var zaman=new Date(m.tarih).getTime(); if(!zaman||zaman<simdi) return;
-      var gun=new Date(zaman); if(gunAnahtar(gun)!==hedefGun) return;
+      var gun=new Date(zaman); var ertesi=new Date(hedefGun+'T12:00:00'); ertesi.setDate(ertesi.getDate()+1); if(gunAnahtar(gun)!==hedefGun&&gunAnahtar(gun)!==gunAnahtar(ertesi)) return;
       if(!m.ms1||!m.msx||!m.ms2||!m.ust||!m.alt) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
       var pUst=(1/m.ust)/((1/m.ust)+(1/m.alt));
       [['1',m.ms1],['2',m.ms2]].forEach(function(sec){
         var pMs=(1/sec[1])/toplam;
-        if(pMs<0.58||pUst<0.52) return;
+        if(pMs<0.55||pUst<0.50) return;
         var p=Math.min(0.95,pMs*Math.min(0.85,pUst+0.12)), oran=1/p;
-        if(oran<1.55||oran>2.60) return;
+        if(oran<1.50||oran>2.80) return;
         aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0]+' + 2.5 ÜST',msOran:sec[1],ustOran:m.ust,oran:oran,ihtimal:p});
       });
     });
@@ -2268,7 +2268,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       var puan=Math.abs(Math.log(toplamOran/14))*100-dizi.reduce(function(s,x){return s+x.ihtimal;},0)*10;
       if(puan<enPuan){enPuan=puan;enIyi={maclar:dizi,toplamOran:toplamOran};}
     }
-    return enIyi;
+    window.__fsaMedTeshis={taranan:maclar.length,aday:aday.length}; return enIyi;
   }
 
   function ciz(odds){
@@ -2294,7 +2294,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var kupon=kayitli||kuponSec(odds,anahtar);
     if(kupon&&!kayitli){localStorage.setItem('fsaMedKupon_'+anahtar,JSON.stringify(kupon));}
     if(!kupon){
-      html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'Gece okuması':'Günün kuponu')+'</b><br>Küre bugün kupon vermiyor. Uygun gerçek maç bulunamadı, uydurma yapılmaz.</div>';
+      html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'Gece okuması':'Günün kuponu')+'</b><br>Küre bugün kupon vermiyor. Uygun gerçek maç bulunamadı, uydurma yapılmaz.'+(window.__fsaMedTeshis?'<br><span style="color:#94A3B8;font-size:11px">Taranan maç: '+window.__fsaMedTeshis.taranan+' • Uygun aday: '+window.__fsaMedTeshis.aday+'</span>':'')+'</div>';
     }else{
       var ihtimal=kupon.maclar.reduce(function(s,x){return s*x.ihtimal;},1);
       var aura=ihtimal>0.09?'🟡 Altın aura':(ihtimal>0.06?'🟣 Mor aura':'🌫️ Dumanlı aura');
