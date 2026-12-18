@@ -1783,4 +1783,21 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 /* V59d: mod motor genisliginde, motora yapisik */
 #fsaModWrap{padding:2px 14px 2px!important;margin-top:-4px!important}
 </style>
+<style>
+/* V60 ADIM2: performans + uzman gizli */
+#fsaModelPerf,#fsaModelAyar{display:none!important}
+</style>
+<script>
+(function(){
+  var deneme=0;
+  var zaman=setInterval(function(){
+    deneme++;
+    var s=document.getElementById('fsaSec-Arşiv');
+    document.querySelectorAll('.fsa-sec').forEach(function(el){
+      if(el.textContent.indexOf('Arşiv + Canlı')>-1) el.innerHTML='🗂️ ARŞİV';
+    });
+    if(deneme>25) clearInterval(zaman);
+  },300);
+})();
+</script>
 </body></html>
