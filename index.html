@@ -2031,4 +2031,27 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 .fsaKartBilgi{position:relative!important;z-index:2!important}
 .stadline{position:relative!important;z-index:2!important}
 </style>
+<style>
+/* V66: sinif cakismasi duzeltme - kadro haplari logo futbolcusu degil */
+.fsaSatir .fsaOyuncu{position:static!important;background-image:none!important;background-color:#1E293B!important;transform:none!important;height:auto!important;animation:none!important;pointer-events:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      var e=b.textContent||'';
+      if(e.indexOf('FORM')<0 && e.indexOf('KAFA')<0) return;
+      var sp=s.querySelector('span'); if(!sp || sp.dataset.fsaOzetHap) return;
+      if(!/\d+\s+[GMB]\b/.test(sp.innerHTML)) return;
+      sp.dataset.fsaOzetHap='1';
+      sp.innerHTML=sp.innerHTML.replace(/(\d+)\s+([GMB])\b/g,function(tam,sayi,harf){
+        return sayi+' <span class="fsaFormHap '+harf.toLowerCase()+'">'+harf+'</span>';
+      });
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
