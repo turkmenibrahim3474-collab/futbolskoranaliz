@@ -1877,4 +1877,34 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   },300);
 })();
 </script>
+<style>
+/* V63: C duzeni - kisa bilgi yan yana, uzun bilgi tam genislik. Skor tahminlerine dokunulmadi */
+.fsaSatir b{min-width:94px!important;font-size:12px}
+.fsaSatir.fsaUzun{flex-direction:column;gap:2px}
+.fsaSatir.fsaUzun b{min-width:0!important}
+.fsaSatir.fsaUzun span{width:100%}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      var e=b.textContent||'';
+      if(e.indexOf('MUHTEMEL')>-1||e.indexOf('FORM')>-1||e.indexOf('KAFA')>-1) s.classList.add('fsaUzun');
+    });
+    document.querySelectorAll('.fsaKartBilgi').forEach(function(d){
+      if(d.dataset.fsaKapaliBasladi) return;
+      d.dataset.fsaKapaliBasladi='1';
+      d.classList.add('kapali');
+      var kart=d.closest('.card');
+      if(kart){
+        var btn=kart.querySelector('.fsaBilgiToggle');
+        if(btn) btn.textContent='👁️ Bilgileri Göster';
+      }
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
