@@ -2241,40 +2241,30 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 
   function kuponSec(maclar,hedefGun){
     var simdi=Date.now(), aday=[];
+    window.__fsaMedTeshis={taranan:maclar.length,gelecek:0,ustlu:0,aday:0};
     maclar.forEach(function(m){
       var zaman=new Date(m.tarih).getTime(); if(!zaman||zaman<simdi) return;
-      if(zaman>simdi+7*86400000) return; window.__fsaMedGelecek=(window.__fsaMedGelecek||0)+1; if(m.ust&&m.alt)window.__fsaMedUstlu=(window.__fsaMedUstlu||0)+1;
+      if(zaman>simdi+7*86400000) return;
+      window.__fsaMedTeshis.gelecek++;
+      if(m.ust&&m.alt)window.__fsaMedTeshis.ustlu++;
       if(!m.ms1||!m.msx||!m.ms2) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
-      var ustVar=!!(m.ust&&m.alt);
-      var pUst=ustVar?(1/m.ust)/((1/m.ust)+(1/m.alt)):0;
       [['1',m.ms1],['2',m.ms2]].forEach(function(sec){
-        var pMs=(1/sec[1])/toplam;
-        if(ustVar){
-          if(pMs<0.55||pUst<0.50) return;
-          var p=Math.min(0.95,pMs*Math.min(0.85,pUst+0.12)), oran=1/p;
-          if(oran<1.50||oran>2.80) return;
-          aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0]+' + 2.5 ÜST',msOran:sec[1],ustOran:m.ust,oran:oran,ihtimal:p});
-        }else{
-          if(sec[1]<1.65||sec[1]>2.40) return;
-          aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:pMs});
-        }
+        if(sec[1]<1.40||sec[1]>1.90) return;
+        aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:(1/sec[1])/toplam});
       });
     });
-    aday.sort(function(a,b){return b.ihtimal-a.ihtimal;});
-    aday=aday.slice(0,40);
-    var enIyi=null,enPuan=1e9;
-    for(var a=0;a<aday.length;a++)for(var b=a+1;b<aday.length;b++)for(var c=b+1;c<aday.length;c++)for(var e=c+1;e<aday.length;e++){
-      var dizi=[aday[a],aday[b],aday[c],aday[e]];
-      var macSet={},ligSay={},olur=true;
-      dizi.forEach(function(x){var k=norm(x.ev)+norm(x.dep);if(macSet[k])olur=false;macSet[k]=1;ligSay[x.lig]=(ligSay[x.lig]||0)+1;if(ligSay[x.lig]>2)olur=false;});
-      if(!olur)continue;
-      var toplamOran=dizi.reduce(function(s,x){return s*x.oran;},1);
-      if(toplamOran<10||toplamOran>20)continue;
-      var puan=Math.abs(Math.log(toplamOran/14))*100-dizi.reduce(function(s,x){return s+x.ihtimal;},0)*10;
-      if(puan<enPuan){enPuan=puan;enIyi={maclar:dizi,toplamOran:toplamOran};}
+    window.__fsaMedTeshis.aday=aday.length;
+    aday.sort(function(a,b){return Math.abs(a.oran-1.60)-Math.abs(b.oran-1.60);});
+    var secilen=[],macSet={},ligSay={};
+    for(var i=0;i<aday.length&&secilen.length<4;i++){
+      var x=aday[i],k=norm(x.ev)+norm(x.dep);
+      if(macSet[k])continue;
+      if((ligSay[x.lig]||0)>=2)continue;
+      macSet[k]=1;ligSay[x.lig]=(ligSay[x.lig]||0)+1;secilen.push(x);
     }
-    window.__fsaMedTeshis={taranan:maclar.length,aday:aday.length,gelecek:window.__fsaMedGelecek||0,ustlu:window.__fsaMedUstlu||0}; return enIyi;
+    if(secilen.length<4)return null;
+    return {maclar:secilen,toplamOran:secilen.reduce(function(s,x){return s*x.oran;},1)};
   }
 
   function ciz(odds){
@@ -2321,19 +2311,19 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       });
       if(degisim.length)html+='<div class="fsaMedKutu"><b>📈 Oran takibi</b><br>'+degisim.join('<br>')+'</div>';
     }
-    html+='<div style="color:#8B7BB8;font-size:10.5px;text-align:center;margin-top:8px">Eğlenceliktir kanka, maçlar ve tek tek oranlar gerçek Pinnacle verisidir.</div>';
+    html+='<div style="color:#8B7BB8;font-size:10.5px;text-align:center;margin-top:8px">Eğlenceliktir, maçlar ve tek tek oranlar gerçek Pinnacle verisidir.</div>';
     document.getElementById('fsaMedIcerik').innerHTML=html;
     var btn=document.getElementById('fsaMedDogumBtn');
     if(btn)btn.onclick=function(){var v=document.getElementById('fsaMedDogumInput').value;if(v){localStorage.setItem('fsaMedDogum',v);ciz(odds);}};
   }
 
-  var yollar=['odds.json','https://turkmenibrahim3474-collab.github.io/futbolskoranaliz/odds.json'];
+  var yollar=['odds.json','https://turkmenibrahim3474-collab.github.io/futbolskoranaliz/odds.json','https://raw.githubusercontent.com/turkmenibrahim3474-collab/futbolskoranaliz/main/odds.json','https://raw.githubusercontent.com/turkmenibrahim3474-collab/futbolskoranaliz/master/odds.json'];
   function dene(i){
-    if(i>=yollar.length*2){
-      document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.<br><span style="color:#A78BFA;font-size:11px">İnterneti kontrol edip paneli kapatıp tekrar aç kanka.</span></div>';
+    if(i>=yollar.length){
+      document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.<br><span style="color:#A78BFA;font-size:11px">İnterneti kontrol edip paneli kapatıp tekrar açın.</span></div>';
       return;
     }
-    fetch(yollar[i%yollar.length]+'?v='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();}).then(ciz).catch(function(){setTimeout(function(){dene(i+1);},700);});
+    fetch(yollar[i]+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(ciz).catch(function(){setTimeout(function(){dene(i+1);},700);});
   }
   dene(0);
 })();
