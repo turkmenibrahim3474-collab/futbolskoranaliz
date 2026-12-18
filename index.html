@@ -2179,4 +2179,22 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   uygula();
 })();
 </script>
+<script>
+/* V69b: form ozeti bolunmesin */
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      var e=b.textContent||'';
+      if(e.indexOf('FORM')<0 && e.indexOf('KAFA')<0) return;
+      var sp=s.querySelector(':scope > span:not(.fsaIkon)');
+      if(!sp || sp.dataset.fsaOzetGrup2) return;
+      var yeni=sp.innerHTML.replace(/(\d+\s*<span class="fsaFormHap g">G<\/span>\s*-\s*\d+\s*<span class="fsaFormHap b">B<\/span>\s*-\s*\d+\s*<span class="fsaFormHap m">M<\/span>)/g,'<span class="fsaOzetGrup">$1</span>');
+      if(yeni!==sp.innerHTML){sp.dataset.fsaOzetGrup2='1';sp.innerHTML=yeni;}
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
