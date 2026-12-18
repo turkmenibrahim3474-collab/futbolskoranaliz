@@ -788,7 +788,7 @@ function kartIndir(ev,dep){
     var klon=kart.cloneNode(true);
     klon.querySelectorAll('button').forEach(function(b){ b.remove(); });
     klon.querySelectorAll('.fsaKartBilgi').forEach(function(d){ d.remove(); });
-     klon.querySelectorAll('div').forEach(function(d){ var y=d.textContent||''; if(y.indexOf('Model çıktısıdır')>-1 && y.length<220) d.remove(); });
+     klon.querySelectorAll('div').forEach(function(d){ if(d.children.length===0 && (d.textContent||'').indexOf('Model çıktısıdır')>-1) d.remove(); });
     klon.style.margin='0';
     var tut=document.createElement('div');
     tut.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;width:430px';
