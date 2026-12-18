@@ -1757,4 +1757,26 @@ function fsaModMotorAltina(){
 document.addEventListener('DOMContentLoaded',fsaModMotorAltina);
 window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaModMotorAltina,400); });
 </script>
+<style>
+/* V59c: mod butonlari ince */
+#fsaModKutu button{height:36px!important}
+#fsaModKutu button .fsaModBuyuk{font-size:17px!important}
+#fsaModKutu button .fsaModEtiket{font-size:12px!important}
+#fsaModAciklama{font-size:10.5px!important}
+</style>
+<script>
+(function(){
+  var deneme=0;
+  var zaman=setInterval(function(){
+    deneme++;
+    var mod=document.getElementById('fsaModWrap'), motor=document.getElementById('fsaMotor');
+    if(mod && motor && motor.parentNode && mod.previousElementSibling!==motor){
+      motor.parentNode.insertBefore(mod, motor.nextSibling);
+    }
+    var logo=document.getElementById('fsaLogo');
+    if(logo) logo.style.backgroundPosition='center 32%';
+    if(deneme>25) clearInterval(zaman);
+  },300);
+})();
+</script>
 </body></html>
