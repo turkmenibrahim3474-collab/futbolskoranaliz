@@ -2104,4 +2104,52 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 /* V67c: uzun satir ikonu da daire kalsin */
 .fsaSatir.fsaUzun>.fsaIkon{width:26px!important;height:26px!important;flex:0 0 26px!important}
 </style>
+<style>
+/* V68: duzen - baslik sabit sutun, form haplari tek grup, bilgi hizasi */
+#liste .card h2.fsaBaslik{display:grid!important;grid-template-columns:38px 1fr auto 1fr 38px;align-items:center;gap:6px;flex-wrap:nowrap!important}
+.fsaEvAd{text-align:right;overflow-wrap:anywhere}
+.fsaDepAd{text-align:left;overflow-wrap:anywhere}
+.fsaArma{justify-self:center}
+.fsaSatir b{min-width:80px!important}
+.fsaHapGrup{display:inline-flex;gap:4px;vertical-align:middle;white-space:nowrap}
+.fsaHapGrup .fsaFormHap{margin:0!important}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      if((b.textContent||'').indexOf('FORM')<0) return;
+      var sp=s.querySelector('span'); if(!sp || sp.dataset.fsaGrup) return;
+      if(!sp.querySelector('.fsaFormHap')) return;
+      sp.dataset.fsaGrup='1';
+      sp.innerHTML=sp.innerHTML.replace(/(<span class="fsaFormHap [gmb]">[GMB]<\/span>(?:\s*<span class="fsaFormHap [gmb]">[GMB]<\/span>)+)/g,'<span class="fsaHapGrup">$1</span>');
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
+<style>
+/* V68b: isim bolunmesin */
+#liste .card h2.fsaBaslik{font-size:18px}
+.fsaEvAd,.fsaDepAd{overflow-wrap:normal;word-break:normal}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      if((b.textContent||'').indexOf('FORM')<0) return;
+      var sp=s.querySelector(':scope > span:not(.fsaIkon)');
+      if(!sp || sp.dataset.fsaGrup2) return;
+      if(!sp.querySelector('.fsaFormHap')) return;
+      sp.dataset.fsaGrup2='1';
+      sp.innerHTML=sp.innerHTML.replace(/(<span class="fsaFormHap [gmb]">[GMB]<\/span>(?:\s*<span class="fsaFormHap [gmb]">[GMB]<\/span>)+)/g,'<span class="fsaHapGrup">$1</span>');
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
