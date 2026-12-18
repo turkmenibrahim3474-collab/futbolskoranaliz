@@ -2152,4 +2152,31 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   uygula();
 })();
 </script>
+<style>
+/* V69: sakin duzen - kutular tek renk cerceve, etiketler soluk, parlama az */
+.stadline{border-color:#26314D!important;background:#0D1322!important;box-shadow:none!important}
+.fsaSatir b{color:#C4B5FD!important}
+.fsaHatEtiket{opacity:.92}
+.fsaOyuncu{background:#16203A!important;border-color:#26314D!important}
+.fsaKadroKutu{border-color:#26314D!important}
+.fsaBilgiToggle{box-shadow:none!important;filter:saturate(.85)}
+.fsaOzetGrup{white-space:nowrap}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      var e=b.textContent||'';
+      if(e.indexOf('FORM')<0 && e.indexOf('KAFA')<0) return;
+      var sp=s.querySelector(':scope > span:not(.fsaIkon)');
+      if(!sp || sp.dataset.fsaOzetGrup) return;
+      sp.dataset.fsaOzetGrup='1';
+      sp.innerHTML=sp.innerHTML.replace(/(\d+\s*<span class="fsaFormHap g">G<\/span>\s*-\s*\d+\s*<span class="fsaFormHap b">B<\/span>\s*-\s*\d+\s*<span class="fsaFormHap m">M<\/span>)/g,'<span class="fsaOzetGrup">$1</span>');
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
