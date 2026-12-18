@@ -2261,11 +2261,12 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     });
     window.__fsaMedTeshis.aday=aday.length;
     aday.sort(function(a,b){return Math.abs(a.oran-1.60)-Math.abs(b.oran-1.60);});
-    var secilen=[],macSet={},ligSay={};
+    var secilen=[],macSet={},ligSay={},tipSay={};
     for(var i=0;i<aday.length&&secilen.length<4;i++){
       var x=aday[i],k=norm(x.ev)+norm(x.dep);
       if(macSet[k])continue;
       if((ligSay[x.lig]||0)>=2)continue;
+      var tipAile=x.tip.indexOf('MS')===0?'MS':(x.tip.indexOf('ÜST')>-1?'UST':(x.tip.indexOf('ALT')>-1?'ALT':'HD')); if((tipSay[tipAile]||0)>=2)continue; tipSay[tipAile]=(tipSay[tipAile]||0)+1;
       macSet[k]=1;ligSay[x.lig]=(ligSay[x.lig]||0)+1;secilen.push(x);
     }
     if(secilen.length<4)return null;
