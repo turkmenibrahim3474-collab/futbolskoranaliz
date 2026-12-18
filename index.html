@@ -2203,13 +2203,13 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 #fsaMedyum{background:linear-gradient(180deg,#1B1035,#0D0A24);border:1px solid #B45309;border-radius:16px;padding:12px;margin-bottom:12px;color:#EDE9FE}
 #fsaMedyum h3{margin:0;text-align:center;font-size:18px;letter-spacing:1px;color:#FCD34D}
 .fsaMedAlt{text-align:center;color:#C4B5FD;font-size:11px;margin-top:2px}
-.fsaMedKutu{background:rgba(255,255,255,.04);border:1px solid #4C1D95;border-radius:12px;padding:9px;margin-top:9px;font-size:12.5px;line-height:1.55}
+.fsaMedKutu{background:rgba(255,255,255,.04);border:1px solid #4C1D95;border-radius:12px;padding:10px 12px;margin-top:9px;font-size:12.5px;line-height:1.55;text-align:center}
 .fsaMedKutu b{color:#FCD34D}
 .fsaMedMac{border-top:1px solid #4C1D95;padding:7px 0}
 .fsaMedMac:first-child{border-top:none}
 .fsaMedTip{display:inline-block;background:#7C2D12;color:#FDE68A;border:1px solid #B45309;border-radius:999px;padding:1px 8px;font-weight:900;font-size:11px}
 #fsaMedyum button{width:100%;padding:11px;border:none;border-radius:999px;font-weight:900;cursor:pointer;margin-top:9px;background:linear-gradient(90deg,#7C3AED,#B45309);color:#fff}
-#fsaMedyum input{width:100%;box-sizing:border-box;background:#0A0618;color:#fff;border:1px solid #4C1D95;border-radius:10px;padding:8px;margin-top:6px}
+#fsaMedyum input{width:100%;box-sizing:border-box;background:#0A0618;color:#fff;border:1px solid #4C1D95;border-radius:10px;padding:8px;margin-top:6px;text-align:center}
 </style>
 <script>
 (function(){
@@ -2244,15 +2244,21 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     maclar.forEach(function(m){
       var zaman=new Date(m.tarih).getTime(); if(!zaman||zaman<simdi) return;
       if(zaman>simdi+7*86400000) return; window.__fsaMedGelecek=(window.__fsaMedGelecek||0)+1; if(m.ust&&m.alt)window.__fsaMedUstlu=(window.__fsaMedUstlu||0)+1;
-      if(!m.ms1||!m.msx||!m.ms2||!m.ust||!m.alt) return;
+      if(!m.ms1||!m.msx||!m.ms2) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
-      var pUst=(1/m.ust)/((1/m.ust)+(1/m.alt));
+      var ustVar=!!(m.ust&&m.alt);
+      var pUst=ustVar?(1/m.ust)/((1/m.ust)+(1/m.alt)):0;
       [['1',m.ms1],['2',m.ms2]].forEach(function(sec){
         var pMs=(1/sec[1])/toplam;
-        if(pMs<0.55||pUst<0.50) return;
-        var p=Math.min(0.95,pMs*Math.min(0.85,pUst+0.12)), oran=1/p;
-        if(oran<1.50||oran>2.80) return;
-        aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0]+' + 2.5 ÜST',msOran:sec[1],ustOran:m.ust,oran:oran,ihtimal:p});
+        if(ustVar){
+          if(pMs<0.55||pUst<0.50) return;
+          var p=Math.min(0.95,pMs*Math.min(0.85,pUst+0.12)), oran=1/p;
+          if(oran<1.50||oran>2.80) return;
+          aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0]+' + 2.5 ÜST',msOran:sec[1],ustOran:m.ust,oran:oran,ihtimal:p});
+        }else{
+          if(sec[1]<1.65||sec[1]>2.40) return;
+          aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:pMs});
+        }
       });
     });
     aday.sort(function(a,b){return b.ihtimal-a.ihtimal;});
