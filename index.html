@@ -153,19 +153,61 @@ function fsaTemaDegistir(){ var yeni = document.body.classList.contains('gunduz'
   <div id="fsaTopListe"></div>
   <button id="fsaTopKapat" onclick="fsaTopAcKapa()">🔍 Maç Ara ▼ — listeyi aç</button>
 </div>
-<!-- DUNKU SONUCLAR V1 -->
+<!-- CANLI + DUNKU YAN YANA V57 -->
+<style>@keyframes fsaGolYan{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.9);transform:scale(1.14)}}.fsaGolYanipSon{animation:fsaGolYan .55s ease-in-out 18}</style>
+
 <div id="fsaDunku" style="margin:8px 12px 0 12px">
-  <button id="fsaDunkuBtn" onclick="fsaDunkuAcKapa()" style="width:100%;padding:10px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:13px;cursor:pointer">📋 Dünkü Maç Sonuçları ▾</button>
+  <div style="display:flex;gap:6px">
+    <button id="fsaCanliBtn" onclick="fsaSeritAcKapa('canli')" style="flex:1;padding:10px 6px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;opacity:.55"><span id="fsaCanliOk">▾</span> ⚪ Canlı Maçlar</button>
+    <button id="fsaDunkuBtn" onclick="fsaSeritAcKapa('dunku')" style="flex:1;padding:10px 6px;border-radius:12px;border:1px solid #7F1D2D;background:linear-gradient(180deg,#2A0A12,#16060C);color:#FECDD3;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">📋 Dünkü Sonuçlar <span id="fsaDunkuOk">▾</span></button>
+  </div>
+  <div id="fsaCanliListe" style="display:none;max-height:225px;overflow-y:auto;margin-top:6px;border:1px solid #3F1220;border-radius:12px;background:#0B0714;padding:8px 10px;font-size:13px;color:#E5E7EB"></div>
   <div id="fsaDunkuListe" style="display:none;max-height:225px;overflow-y:auto;margin-top:6px;border:1px solid #3F1220;border-radius:12px;background:#0B0714;padding:8px 10px;font-size:13px;color:#E5E7EB"></div>
 </div>
 <script>
-var fsaDunkuYuklendi=false;
-function fsaDunkuAcKapa(){
-  var l=document.getElementById('fsaDunkuListe'), b=document.getElementById('fsaDunkuBtn');
-  var acik=l.style.display!=='none';
-  l.style.display=acik?'none':'block';
-  b.textContent=(b.getAttribute('data-baslik')||'📋 Dünkü Maç Sonuçları')+(acik?' ▾':' ▴');
-  if(!acik && !fsaDunkuYuklendi){ fsaDunkuYukle(); }
+var fsaDunkuYuklendi=false, fsaCanliSayi=0, fsaOncekiSkorlar=null;
+function fsaSeritAcKapa(hangisi){
+  var c=document.getElementById('fsaCanliListe'), d=document.getElementById('fsaDunkuListe');
+  var hedef = hangisi==='canli' ? c : d;
+  var acik = hedef.style.display!=='none';
+  c.style.display='none'; d.style.display='none';
+  hedef.style.display = acik ? 'none' : 'block';
+  document.getElementById('fsaCanliOk').textContent = (!acik && hangisi==='canli') ? '▴' : '▾';
+  document.getElementById('fsaDunkuOk').textContent = (!acik && hangisi==='dunku') ? '▴' : '▾';
+  if(!acik && hangisi==='dunku' && !fsaDunkuYuklendi) fsaDunkuYukle();
+  if(!acik && hangisi==='canli') fsaCanliYukle();
+}
+function fsaCanliYukle(){
+  fetch('live.json?v='+Date.now()).then(function(r){return r.json();}).then(function(veri){
+    var maclar=(veri&&veri.maclar)||[];
+    fsaCanliSayi=maclar.length;
+    var btn=document.getElementById('fsaCanliBtn');
+    btn.style.opacity = maclar.length ? '1' : '.55';
+    btn.innerHTML='<span id="fsaCanliOk">'+(document.getElementById('fsaCanliListe').style.display==='none'?'▾':'▴')+'</span> '+(maclar.length?'🔴 Canlı Maçlar ('+maclar.length+')':'⚪ Canlı Maçlar');
+    var yeniSkorlar={};
+    maclar.forEach(function(m){ yeniSkorlar[m.ev+'|'+m.dep]=m.evGol+m.depGol; });
+    if(fsaOncekiSkorlar){
+      var golOldu=false;
+      for(var k in yeniSkorlar){ if(fsaOncekiSkorlar[k]!==undefined && yeniSkorlar[k]>fsaOncekiSkorlar[k]) golOldu=true; }
+      if(golOldu){
+        var balon=document.getElementById('fsaAsistanBalon');
+        if(balon){ balon.classList.remove('fsaGolYanipSon'); void balon.offsetWidth; balon.classList.add('fsaGolYanipSon'); setTimeout(function(){balon.classList.remove('fsaGolYanipSon');},11000); }
+        try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){}
+      }
+    }
+    fsaOncekiSkorlar=yeniSkorlar;
+    var rozet=document.getElementById('fsaCanliRozet');
+    if(rozet){ rozet.style.display=maclar.length?'flex':'none'; rozet.textContent=maclar.length; }
+    var l=document.getElementById('fsaCanliListe');
+    if(!maclar.length){ l.innerHTML='Şu an canlı maç yok.'; return; }
+    var html='', sonLig='';
+    maclar.forEach(function(m){
+      if(m.lig!==sonLig){ sonLig=m.lig; html+='<div style="margin:8px 0 4px 0;color:#FDA4AF;font-weight:800;font-size:12px">'+m.lig+'</div>'; }
+      html+='<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #1F2937"><span><b style="color:#F87171;white-space:nowrap">'+m.dakika+'</b>&nbsp; '+m.ev+' - '+m.dep+'</span><b style="color:#fff;white-space:nowrap">'+m.evGol+'-'+m.depGol+'</b></div>';
+    });
+    if(veri.guncelleme) html+='<div style="margin-top:6px;color:#9CA3AF;font-size:11px;text-align:right">Son güncelleme: '+veri.guncelleme+'</div>';
+    l.innerHTML=html;
+  }).catch(function(){});
 }
 function fsaDunkuYukle(){
   var l=document.getElementById('fsaDunkuListe');
@@ -175,10 +217,7 @@ function fsaDunkuYukle(){
     if(!maclar || !maclar.length){ l.innerHTML='Dün biten maç bulunamadı.'; return; }
     var parcalar=(maclar[0].tarih||'').split('-');
     var tamTarih=parcalar.length===3 ? parcalar[2]+'.'+parcalar[1]+'.'+parcalar[0] : '';
-    var btn=document.getElementById('fsaDunkuBtn');
-    btn.setAttribute('data-baslik','📋 Dünkü Maç Sonuçları ('+tamTarih+')');
-    btn.textContent=btn.getAttribute('data-baslik')+(l.style.display==='none'?' ▾':' ▴');
-    var html='', sonLig='';
+    var html='<div style="color:#FECDD3;font-weight:800;font-size:13px;margin:2px 0 4px 0">📋 Dünkü Maç Sonuçları ('+tamTarih+')</div>', sonLig='';
     maclar.forEach(function(m){
       if(m.lig!==sonLig){ sonLig=m.lig; html+='<div style="margin:8px 0 4px 0;color:#FDA4AF;font-weight:800;font-size:12px">'+m.lig+'</div>'; }
       html+='<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #1F2937"><span>'+m.ev+' - '+m.dep+'</span><b style="color:#fff;white-space:nowrap">'+m.evGol+'-'+m.depGol+'</b></div>';
@@ -186,7 +225,7 @@ function fsaDunkuYukle(){
     l.innerHTML=html;
   }).catch(function(){ l.innerHTML='Sonuçlar yüklenemedi.'; });
 }
-window.addEventListener('load',function(){ fsaDunkuYukle(); });
+window.addEventListener('load',function(){ fsaCanliYukle(); setInterval(fsaCanliYukle,60000); });
 </script>
 <script>
 function fsaTopAcKapa(){ var b=document.getElementById('fsaTopBul'); b.classList.toggle('kivrildi'); document.getElementById('fsaTopKapat').textContent = b.classList.contains('kivrildi') ? '🔍 Maç Ara ▼ — listeyi aç' : '▲ Listeyi gizle — çekmeceyi kapat'; }
@@ -279,22 +318,22 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <!-- ASİSTAN BALONU -->
 <style>
-#fsaAsistanBalon{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#C084FC,#7C3AED,#4C1D95);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:99990;box-shadow:0 0 18px rgba(168,85,247,.8),0 0 34px rgba(124,58,237,.5);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#fsaAsistanBalon{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%0A%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%20cx%3D%2735%25%27%20cy%3D%2730%25%27%20r%3D%2780%25%27%3E%0A%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23FDA4AF%27/%3E%3Cstop%20offset%3D%2745%25%27%20stop-color%3D%27%23E11D48%27/%3E%0A%3Cstop%20offset%3D%2780%25%27%20stop-color%3D%27%23881337%27/%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%234C0519%27/%3E%0A%3C/radialGradient%3E%3CclipPath%20id%3D%27c%27%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2750%27/%3E%3C/clipPath%3E%3C/defs%3E%0A%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2750%27%20fill%3D%27url%28%23g%29%27/%3E%0A%3Cg%20clip-path%3D%27url%28%23c%29%27%20fill%3D%27%232A060F%27%20stroke%3D%27%232A060F%27%20stroke-width%3D%272%27%3E%0A%3Cpolygon%20points%3D%2750%2C32%2067%2C44%2061%2C64%2039%2C64%2033%2C44%27/%3E%0A%3Cpolygon%20points%3D%2750%2C-6%2066%2C4%2058%2C18%2042%2C18%2034%2C4%27/%3E%0A%3Cpolygon%20points%3D%27-4%2C34%2012%2C28%2020%2C42%2010%2C54%20-6%2C50%27/%3E%0A%3Cpolygon%20points%3D%27104%2C34%2088%2C28%2080%2C42%2090%2C54%20106%2C50%27/%3E%0A%3Cpolygon%20points%3D%2718%2C104%2026%2C86%2042%2C84%2046%2C98%2034%2C108%27/%3E%0A%3Cpolygon%20points%3D%2782%2C104%2074%2C86%2058%2C84%2054%2C98%2066%2C108%27/%3E%0A%3C/g%3E%0A%3Cg%20clip-path%3D%27url%28%23c%29%27%20stroke%3D%27%232A060F%27%20stroke-width%3D%272%27%3E%0A%3Cline%20x1%3D%2750%27%20y1%3D%2732%27%20x2%3D%2750%27%20y2%3D%2718%27/%3E%3Cline%20x1%3D%2733%27%20y1%3D%2744%27%20x2%3D%2720%27%20y2%3D%2742%27/%3E%0A%3Cline%20x1%3D%2767%27%20y1%3D%2744%27%20x2%3D%2780%27%20y2%3D%2742%27/%3E%3Cline%20x1%3D%2739%27%20y1%3D%2764%27%20x2%3D%2742%27%20y2%3D%2784%27/%3E%0A%3Cline%20x1%3D%2761%27%20y1%3D%2764%27%20x2%3D%2758%27%20y2%3D%2784%27/%3E%0A%3C/g%3E%0A%3Cellipse%20cx%3D%2734%27%20cy%3D%2726%27%20rx%3D%2716%27%20ry%3D%2710%27%20fill%3D%27white%27%20opacity%3D%27.35%27%20transform%3D%27rotate%28-25%2034%2026%29%27/%3E%0A%3C/svg%3E") center/cover no-repeat;box-shadow:0 6px 18px rgba(225,29,72,.55);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:99990;box-shadow:0 0 18px rgba(168,85,247,.8),0 0 34px rgba(124,58,237,.5);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 #fsaAsistanBalon:active{cursor:grabbing}
-#fsaAsistanPanel{position:fixed;right:12px;bottom:86px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:linear-gradient(180deg,#12082B,#0A1022);border:2px solid #A855F7;border-radius:18px;padding:14px;z-index:99991;box-shadow:0 0 22px rgba(168,85,247,.55);box-sizing:border-box}
+#fsaAsistanPanel{position:fixed;right:12px;bottom:86px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:linear-gradient(180deg,#12082B,#0A1022);border:2px solid #E11D48;border-radius:18px;padding:14px;z-index:99991;box-shadow:0 0 22px rgba(225,29,72,.55);box-sizing:border-box}
 #fsaAsistanPanel input{width:100%;box-sizing:border-box}
 #fsaAsistanPanel textarea{width:100%;box-sizing:border-box;background:#040614;color:#fff;border:1px solid #2A3550;border-radius:10px;padding:8px;font-size:12px;line-height:1.5}
 .fsaAsistanBtn{width:100%;padding:11px;border:none;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;margin-top:8px}
 </style>
-<div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'">✦</div>
+<div id="fsaAsistanBalon" title="Asistan" onclick="if(window.__fsaBalonTikEngelle)return;var p=document.getElementById('fsaAsistanPanel');p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'"><span id="fsaCanliRozet" onclick="event.stopPropagation();document.getElementById('fsaDunku').scrollIntoView({behavior:'smooth',block:'start'});if(document.getElementById('fsaCanliListe').style.display==='none')fsaSeritAcKapa('canli');" style="display:none;position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:#DC2626;color:#fff;font-size:12px;font-weight:900;align-items:center;justify-content:center;padding:0 5px;border:2px solid #16060C;box-sizing:border-box;cursor:pointer;z-index:2"></span></div>
 <div id="fsaAsistanPanel" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💜 Asistan <span style="font-size:10px;color:#C084FC">v21</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🍒 Asistan <span style="font-size:10px;color:#FDA4AF">v22</span></b><button onclick="document.getElementById('fsaAsistanPanel').style.display='none'" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#DC2626;color:#fff;border:none;font-weight:900;cursor:pointer;line-height:1;padding:0">✕</button></div>
   <div style="color:#94A3B8;font-size:12px;line-height:1.5;margin-top:6px">Takımları yaz, formatı düzgün <b style="color:#fff">boş blok</b> hazırlayayım. Oran + bilgiler uydurmam — gerçek blok için <b style="color:#fff">Bana Sor</b>'dan soruyu kopyala — soru artık <b style="color:#fff">20 oran + tüm bilgileri</b> istiyor — soru artık <b style="color:#fff">sadece kod ver</b> diye emrediyor, yazıyla anlatmıyor.</div>
   <div style="display:flex;gap:8px;margin-top:10px"><input id="fsaAsistanEv" placeholder="Ev takımı"><input id="fsaAsistanDep" placeholder="Dep takımı"></div>
-  <div style="display:flex;gap:8px"><button class="fsaAsistanBtn" onclick="fsaAsistanBlok()" style="background:linear-gradient(180deg,#A855F7,#6D28D9);color:#fff;margin-top:8px">📋 Blok Oluştur</button><button class="fsaAsistanBtn" onclick="fsaAsistanBlokTemizle()" style="background:linear-gradient(180deg,#475569,#1E293B);color:#fff;margin-top:8px">🧹 Blok Temizle</button></div>
+  <div style="display:flex;gap:8px"><button class="fsaAsistanBtn" onclick="fsaAsistanBlok()" style="background:linear-gradient(180deg,#E11D48,#881337);color:#fff;margin-top:8px">📋 Blok Oluştur</button><button class="fsaAsistanBtn" onclick="fsaAsistanBlokTemizle()" style="background:linear-gradient(180deg,#475569,#1E293B);color:#fff;margin-top:8px">🧹 Blok Temizle</button></div>
   <textarea id="fsaAsistanBlok" rows="8" placeholder="Blok burada çıkacak... AI'dan aldığın kodu buraya yapıştır, sonra Temizle + Motora Yapıştır'a bas."></textarea>
   <button class="fsaAsistanBtn" onclick="fsaAsistanMotora()" style="background:linear-gradient(180deg,#22C55E,#15803D);color:#fff">🧹 Temizle + Motora Yapıştır</button>
-  <button class="fsaAsistanBtn" onclick="fsaAsistanSor()" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);color:#fff">💜 Bana Sor — Soruyu Kopyala</button>
+  <button class="fsaAsistanBtn" onclick="fsaAsistanSor()" style="background:linear-gradient(180deg,#3B82F6,#1D4ED8);color:#fff">🍒 Bana Sor — Soruyu Kopyala</button>
   <a href="https://www.meta.ai/" target="_blank" style="display:block;text-align:center;text-decoration:none" class="fsaAsistanBtn" style="background:#1E293B;color:#fff">↗ Meta AI'ı Aç</a>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="fsaAsistanBtn" onclick="document.getElementById('fsaAsistanPanel').style.display='none';try{kuponYap()}catch(e){}" style="background:#B91C1C;color:#fff;margin-top:0">🎫 Kupon Yap</button><button class="fsaAsistanBtn" onclick="document.getElementById('fsaAsistanPanel').style.display='none';try{document.getElementById('fsaMotor').scrollIntoView({behavior:'smooth'})}catch(e){}" style="background:#1E293B;color:#fff;margin-top:0">⬆️ Motora Git</button></div>
 </div>
