@@ -2250,10 +2250,10 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       if(!m.ms1||!m.msx||!m.ms2) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
       var secenekler=[['MS 1',m.ms1],['MS 2',m.ms2]];
-      if(m.iyUst15)secenekler.push(['İY 1.5 ÜST',m.iyUst15]);
-      if(m.iy1)secenekler.push(['İY 1',m.iy1]);
-      if(m.iy2)secenekler.push(['İY 2',m.iy2]);
       if(m.ust)secenekler.push(['2.5 ÜST',m.ust]);
+      if(m.alt)secenekler.push(['2.5 ALT',m.alt]);
+      if(m.hEv&&m.hEvPuan!=null)secenekler.push(['EV '+(m.hEvPuan>0?'+':'')+m.hEvPuan+' HANDİKAP',m.hEv]);
+      if(m.hDep&&m.hDepPuan!=null)secenekler.push(['DEP '+(m.hDepPuan>0?'+':'')+m.hDepPuan+' HANDİKAP',m.hDep]);
       secenekler.forEach(function(sec){
         if(!sec[1]||sec[1]<1.40||sec[1]>1.90) return;
         aday.push({ev:m.ev,dep:m.dep,lig:m.lig,tarih:m.tarih,tip:sec[0],msOran:sec[1],ustOran:null,oran:sec[1],ihtimal:1/sec[1]});
