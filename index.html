@@ -2327,9 +2327,15 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     if(btn)btn.onclick=function(){var v=document.getElementById('fsaMedDogumInput').value;if(v){localStorage.setItem('fsaMedDogum',v);ciz(odds);}};
   }
 
-  fetch('odds.json?v='+Date.now()).then(function(r){return r.json();}).then(ciz).catch(function(){
-    document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.</div>';
-  });
+  var yollar=['odds.json','https://turkmenibrahim3474-collab.github.io/futbolskoranaliz/odds.json'];
+  function dene(i){
+    if(i>=yollar.length*2){
+      document.getElementById('fsaMedIcerik').innerHTML='<div class="fsaMedKutu">Küre veriye ulaşamadı, oran dosyası yüklenemedi.<br><span style="color:#A78BFA;font-size:11px">İnterneti kontrol edip paneli kapatıp tekrar aç kanka.</span></div>';
+      return;
+    }
+    fetch(yollar[i%yollar.length]+'?v='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();}).then(ciz).catch(function(){setTimeout(function(){dene(i+1);},700);});
+  }
+  dene(0);
 })();
 </script>
 </body></html>
