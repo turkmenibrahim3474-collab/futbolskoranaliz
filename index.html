@@ -2302,7 +2302,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'🌙 Gece okuması — yarının kuponu':'Günün kuponu')+'</b> • '+aura;
       kupon.maclar.forEach(function(m){
         var saat=new Date(m.tarih).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'})+' '+new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-        html+='<div class="fsaMedMac"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br><span class="fsaMedTip">'+m.tip+'</span> <b>~'+m.oran.toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek oranlar: MS '+(m.msOran||m.oran).toFixed(2)+' • ÜST '+(m.ustOran||0).toFixed(2)+' • Birleşik hesaplanan orandır</span></div>';
+        html+='<div class="fsaMedMac"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br><span class="fsaMedTip">'+m.tip+'</span> <b>~'+m.oran.toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek Pinnacle oranı</span></div>';
       });
       html+='<div style="margin-top:8px"><b>Toplam oran: ~'+kupon.toplamOran.toFixed(2)+'</b><br><span style="color:#C4B5FD">🎯 Gerçek tutma ihtimali yaklaşık %'+(ihtimal*100).toFixed(1)+'</span></div></div>';
       // oran takibi
@@ -2310,7 +2310,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       kupon.maclar.forEach(function(m){
         var guncel=odds.find(function(o){return norm(o.ev)===norm(m.ev)&&norm(o.dep)===norm(m.dep);});
         if(guncel){
-          var yeniMs=m.tip.charAt(0)==='1'?guncel.ms1:guncel.ms2;
+          var yeniMs=m.tip.indexOf('MS 1')===0?guncel.ms1:(m.tip.indexOf('MS 2')===0?guncel.ms2:null); if(yeniMs==null)return;
           if(Math.abs(yeniMs-m.msOran)>=0.05)degisim.push(m.ev+' - '+m.dep+': MS oranı '+(m.msOran||m.oran).toFixed(2)+' → '+yeniMs.toFixed(2));
         }
       });
@@ -2337,5 +2337,10 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 /* V77: logo bozulma duzeltme */
 #fsaLogo{background-size:contain!important;background-repeat:no-repeat!important;background-position:center center!important;background-color:#050914!important}
 html,body{overflow-x:hidden!important}
+</style>
+<style>
+/* V80: logo eski haline, panel baslik cakisma duzeltme */
+#fsaLogo{background-size:cover!important;background-position:center 42%!important;background-color:transparent!important}
+#fsaMedyum{margin-top:10px;clear:both}
 </style>
 </body></html>
