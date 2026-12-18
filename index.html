@@ -1693,4 +1693,68 @@ html,body{overflow-anchor:none!important}
   }catch(e){}
 })();
 </script>
+<script>
+/* V58: Model/Piyasa butonlari motorun hemen altina */
+window.addEventListener('load',function(){
+  var mod=document.getElementById('fsaModWrap'), motor=document.getElementById('fsaMotor');
+  if(mod && motor && motor.parentNode){ motor.parentNode.insertBefore(mod, motor.nextSibling); }
+});
+</script>
+<style>
+/* V59 ADIM1 */
+#fsaMotor{border:1px solid #9F1239!important;box-shadow:0 0 18px rgba(225,29,72,.30)!important}
+.fsaMotorBilgi,.fsaMotorFormat{display:none!important}
+.fsaBtnTemizle{background:linear-gradient(180deg,#475569,#1E293B)!important;border-color:rgba(148,163,184,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.35)!important}
+.fsaBtnEkle{background:linear-gradient(180deg,#E11D48,#881337)!important;border-color:rgba(251,113,133,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 12px rgba(0,0,0,.35),0 0 16px rgba(225,29,72,.55)!important}
+.fsaBtnMac{background:linear-gradient(180deg,#2A1E05,#171002)!important;border-color:#EAB308!important;color:#FDE68A!important;box-shadow:inset 0 1px 0 rgba(253,224,71,.35),0 0 12px rgba(234,179,8,.35)!important}
+.fsaBtnOrnek{background:transparent!important;border-color:rgba(100,116,139,.7)!important;color:#94A3B8!important;box-shadow:none!important}
+</style>
+<script>
+window.addEventListener('load',function(){
+  /* Logo: banner en uste */
+  var banner=document.querySelector('#fsaMotor .fsaBanner');
+  var top=document.getElementById('fsaTopBul');
+  if(banner && top && top.parentNode){
+    banner.id='fsaLogo';
+    banner.style.cssText += ';height:64px;margin:0 -12px 0;border-bottom:1px solid rgba(225,29,72,.65);background-size:cover;background-position:center';
+    top.parentNode.insertBefore(banner, top);
+  }
+  /* Motor basligi */
+  var motor=document.getElementById('fsaMotor');
+  if(motor && !document.getElementById('fsaMotorBaslik')){
+    var baslik=document.createElement('div');
+    baslik.id='fsaMotorBaslik';
+    baslik.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px 4px';
+    baslik.innerHTML='<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5UopQCSABkntXZeGPCdzdz+RaWwu9S2GTy+D5YHZQfvN/kVFSooK7O3BYGeKlaOiW7/rqczBo9/cIHS2cIejPhQfzxT/7Cvh/yzj/AO/qf4123i/wfrXhW4I1NGUF9iu2RvOATgHBxz1xXM72Pc1NKp7Rc0XoepLLMNDR8z+a/wAn+ZmnRbwfwR/9/V/xpDo92P4Y/wDv6v8AjWokUspwisxPYDNWf7D1N13i1lA9WGP51qrdWSsqjP8Ahwk/69DAOmXI6rH/AN/F/wAaadPnHZP++1/xrVn068i+/C/4c1RfcpIIIrqhRjI8rFUHRdnFr1/4YrGzmHZP++x/jTXt5YxlkOPUcip8mtey8OandaTc6xFCwsbVlSSdiFUO3RRnqTzwO1bLCRl8Nzz5VWjnKKuTwCRS6DDjkqOh+lU646lNwdmaRkpI1NAhDXT3LAEW67xn+90H+P4V3/w28ax+DtfGpTIj+WfMXMQdmYdAGP3c55I/WuF0Q4srv3aP+TVJu5rirUlVThLY+pwMlTw0Ldbt/fb8kesfGD4lW/jeULCsTuh2FjGGJXrlX6jkkYx2rmvCngRtWCXepXMdhYseHlO0uPUe3vg+wNU/Cuk28wl1PUFLWdtj5O80h+6g+vf2ruPB/hXxD8Udca206EGGIj7RdN8sFuvZcj26KOTj06YUKSox9lT27n0FChQp01icVouiPdfAHwU8IWmj2morEb5bmJZEYq0aspGQcH5jn/aP4CtrxB8J/CWrpi40zYqDCpBI0Kj3whAz7mu0tzHptnb2kkXkxQRrEjjlMKABz26d65Hxr8TfCvhJJU1LWLcTqP8Aj3hPmSZ9wvT8cV1Qgr6HysszxdSblztLpZ6W+VkeeXnwX8G6SI7mCxneRQGPm3Dur8cgqTgj8K8o8eeAdERZrizUWWwFivLJgfqPwr2C0+Jfh3xhYKNL1GOSdYwHgf5JFIGD8p6j3FedeLb+NpJIvvvjlFGSB7+n417uAi/tHDjarnB3dzwS8sTbsXjdZI/7ynIrtNJ8b6e/w+m8I6lE6oLwXsM0QGQ+3aQR34FcdfRT6VfyIyFEZiVB5DL+HFVLmIRkSJ/q35Ht6it3NRblFeqPE5W9Gx8zotyxhZigPylhziqVygjmYL908j8alXrTbz76f7g/ma8/Ee9G5rBWdjQ0Y/6Fdf76fyapol3yBfeq+kHFldf76fyatXw9CLnWbOFhlZJUU/TIrzG7XZ9fgI89OjDv/wDJM9l+H3wsfxzDNpv9oNp1rpMMZkkWIP5lzLyR1H3V4z9K+ofDHh/SvB2iW+jaPbrBawDgdWdu7se7Hua8i+D+oWejfD2+1q8uI7eO4vp7qaVzgALIEH6J+teoW2tW19bJdWdxFcW8gyksThlYexFY03YvOXUr1nG/uRbSXpZGnrOqrYabd3THAgheQ/8AAVJ/pX55azqst5cSPLIzlmLHJ7nqa+2fFF5Nr+l6ho2nuqvcQyW0t2/+rt9ykHp95ufuj8SK+NvHvw58R+Brhv7TthLaFsJfW5Lwv9T1U+zAH6134a19Twa8XThZHKi6lhlE0MrxyKcq6HBB9jXrmqakJdNtHTaokt45CFHUsgJPucnrXlWl6HfayxNvFiJTh55PljT6n19hk1117em3tYLRn3CCJIg46NtAGfbpXsYW92+h5zdou5l6yUuVZH5HXPoaxZYhHbGPcWx8wJ9f/wBVXLy43EnP51NoWiP4inkhS6ggWNQ7GQkkj/ZA5NXXqQinKRnhsPVxFWNGiryb0Rz69aS8+9H/ALg/ma6DxXoljoN1b2tpPLPIYt8rOAOSeMAdOOep61gXv34/9wfzNeZOSlS5o7M6sThamFruhV+KO5b0o4srn/fT+TVq+HbgQa3ZSHosyE/mKydNOLK4/wB9P5NT4pDHIGB5ByK4Gr3R7+DrezjSl2/zZ6h4n8Xva/Cu18PQygSHUZxOoPIVXLAH67wfwrm/h3441nRvEWnWVvqd1BZXd3FFcxJIQHRnAbI9cHr1HY1o26w+JdPvdJZlWS9Vb6zYnAW4UbZF/EAflntXF6RoWt3OqrHp+nXMtzbSgsAuBGyn+JjwvI7mlQtytM686jUjWUqfwva3rf8AKz9GfZN3rMVrEIYVSOKMbVRBgKK5DxD4hV7W4jfayvGysrAMrDHQg8EVh3nibzQ+SUkH3o24Kn/Pfoa5q4uLzXLmS0tZIoyIzJJLLnbGucdBySSeBXTTUaceeexnOhKrP2VFXb2Od1fUlCrHEEjiRQERAFVBjsBwK5O/vPMz6Vd8S2t3ol8bK6dJDsDpImdrqehGee3Sq+ieG73Xy9wXjtLCHma8uDtjjH17n2FessTD2amnofO1cFXdd0OX3lujKg0fVdVZTa2VzNG8giRlQlSx6DPTNdLeTQ+CLU6Tp0sc+tyjF3cryLfv5aH19T/kdgfit4c0bwlJoukm/kuILZ7SBvLCJISCPNznjk5xjORXlIt/KMdw0u9nOTkc8j1rihSniJXnpHt/mdtarRy6P+zS5qjW/wDL6efmQX+oXGq30l3dMDLIRnaMAY44H4VWvvvx/wC4P5mnDlj9abfffj/3B/M06sVGlZHkSqSqVOebu3uWNOP+h3H++n8mozzRp3NrcDuGQ/zpG61wR3Z7UX+5h6fqzX0jUni2xCXy5I38yCQ9Ef0PsehrutJ8WPe232dUm+0CQj7MgLNuPJwB1HXmvMIkeWRUjUszHAAHJrs9F1Cy8Ig3F/O095NH5RihwTChIOSe546VnNKL0PocqxM6i5KjtBbt7Jf59u+3RW255NQ1m4aygt3huIRmSW5BiW1X+8zHoPbvWRe+OLLwvIbfQduo3LcXd/cg7Z8fwov8Kg/jWV4v8aza4EtLN5orBFAKMcGQ5Jy2PrwK5Fq3jSdVfvNux5uPzCnhaslgnd/zf5L9TsB8R57+VxrelWOpQMflQpsaIeisOQKztY8R6j4nkWF2jtbOEfubSIbYox7AdT7msdUSJonUknIzmpTNmct/s4/Wu6jhqcGm0eFic0xVaLjOd7/e/V7skhEaWsqsiFwWG7FJNMTBGPTH8qgEnyOPUmkd8qBXU6iUbI8zlu9Rq/epL/78X/XMfzNLGDmk1DiWMdxGM/qa5K38Jmi+NBp06wXGJDiOQbGPp7/gcVaniMTlT1FZdXbe+XyxDcgsg4Vx95fb3Feds7nq4atHl9lN27P9CWK4kgJMR2seNw6iomYsSSST6mpvJSTmKWNwfRsH8jzSG2cen5itFY3lCo1bdfgVyKaQasm2f2/MUn2Vvb8xXTBdjhqwa3ICx49qMnOfapvsre35ilFq3+z+YrpUWcUpJFcE4pQCasC0f2/76FLsii5llQY7A5P5ChxtuRzroFvECSzHaijLH0FUbiYzzPJjGTwPQdhUtzeeavlRqUiHOO7H1NVq48RVUvdjsjSnB/Ez/9k=" style="width:42px;height:42px;border-radius:11px;flex-shrink:0" alt="">'
+      +'<b style="flex:1;color:#fff;font-size:16px;letter-spacing:1px">ANALİZ MOTORU</b>'
+      +'<span id="fsaMotorSayac" style="color:#FDA4AF;font-size:12px;font-weight:800;white-space:nowrap">0 maç</span>';
+    motor.insertBefore(baslik, motor.firstChild);
+    var ta=document.getElementById('tekKalem');
+    function sayacGuncelle(){
+      var n=0;
+      if(ta){ ta.value.split('\n').forEach(function(l){ if(/\bvs\b/i.test(l)) n++; }); }
+      document.getElementById('fsaMotorSayac').textContent=n+' maç';
+    }
+    if(ta){ ta.addEventListener('input',sayacGuncelle); sayacGuncelle(); }
+  }
+});
+</script>
+<style>
+/* V59b: Model/Piyasa motor genisliginde */
+#fsaModWrap{padding:8px 0 2px!important;width:100%!important;box-sizing:border-box!important;align-items:stretch!important}
+#fsaModKutu{max-width:none!important;width:100%!important;box-sizing:border-box!important;padding:5px!important;gap:6px!important}
+#fsaModKutu button{flex:1!important;height:48px!important}
+#fsaModKutu button .fsaModBuyuk{font-size:22px!important}
+#fsaModKutu button .fsaModEtiket{font-size:14px!important;letter-spacing:1px!important}
+</style>
+<script>
+function fsaModMotorAltina(){
+  var mod=document.getElementById('fsaModWrap'), motor=document.getElementById('fsaMotor');
+  if(mod && motor && motor.parentNode && motor.nextSibling!==mod){
+    motor.parentNode.insertBefore(mod, motor.nextSibling);
+  }
+}
+document.addEventListener('DOMContentLoaded',fsaModMotorAltina);
+window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaModMotorAltina,400); });
+</script>
 </body></html>
