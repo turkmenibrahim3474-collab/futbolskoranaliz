@@ -2215,7 +2215,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
 (function(){
   var panel=document.getElementById('fsaAsistanPanel'); if(!panel) return;
   var d=document.createElement('div'); d.id='fsaMedyum';
-  d.innerHTML='<h3>🔮 MEDYUM</h3><div class="fsaMedAlt" id="fsaMedUnvan">Çırak Medyum</div><div id="fsaMedIcerik"><div class="fsaMedKutu">Küre hazırlanıyor...</div></div>';
+  d.innerHTML='<div style="text-align:center"><div style="font-size:26px;line-height:1">🔮</div><h3 style="text-align:center;margin-top:4px">MEDYUM</h3><div class="fsaMedAlt" id="fsaMedUnvan" style="text-align:center;width:100%">Çırak Medyum</div></div><div id="fsaMedIcerik"><div class="fsaMedKutu">Küre hazırlanıyor...</div></div>';
   panel.insertBefore(d,panel.children[1]||null);
 
   var BURC=[['Oğlak',19],['Kova',18],['Balık',20],['Koç',19],['Boğa',20],['İkizler',20],['Yengeç',22],['Aslan',22],['Başak',22],['Terazi',22],['Akrep',21],['Yay',21],['Oğlak',31]];
@@ -2343,5 +2343,11 @@ html,body{overflow-x:hidden!important}
 /* V80: logo eski haline, panel baslik cakisma duzeltme */
 #fsaLogo{background-size:cover!important;background-position:center 42%!important;background-color:transparent!important}
 #fsaMedyum{margin-top:10px;clear:both}
+</style>
+<style>
+/* V82: logo tam oran, sag kesilmez */
+#fsaLogo{height:auto!important;aspect-ratio:1400/467!important;background-size:100% 100%!important;background-position:center center!important}
+.fsaMedAlt{text-align:center!important;width:100%!important}
+#fsaMedyum h3{text-align:center!important;width:100%!important}
 </style>
 </body></html>
