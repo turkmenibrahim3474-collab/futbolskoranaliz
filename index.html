@@ -1907,4 +1907,99 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
   uygula();
 })();
 </script>
+<style>
+/* V64: form harfleri yuvarlak renkli hap, belirgin beyaz harf */
+.fsaFormHap{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:900;color:#fff;margin:0 2px;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.fsaFormHap.g{background:radial-gradient(circle at 35% 30%,#4ADE80,#16A34A);box-shadow:0 0 8px rgba(34,197,94,.65)}
+.fsaFormHap.m{background:radial-gradient(circle at 35% 30%,#F87171,#DC2626);box-shadow:0 0 8px rgba(239,68,68,.65)}
+.fsaFormHap.b{background:radial-gradient(circle at 35% 30%,#CBD5E1,#64748B);box-shadow:0 0 8px rgba(148,163,184,.55)}
+</style>
+<script>
+(function(){
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      if((b.textContent||'').indexOf('FORM')<0) return;
+      var sp=s.querySelector('span'); if(!sp || sp.dataset.fsaHap) return;
+      sp.dataset.fsaHap='1';
+      sp.innerHTML=sp.innerHTML.replace(/Son 5:\s*([GMB](?:\s+[GMB]){2,4})/g,function(tam,harfler){
+        var haplar=harfler.trim().split(/\s+/).map(function(h){
+          return '<span class="fsaFormHap '+h.toLowerCase()+'">'+h+'</span>';
+        }).join('');
+        return 'Son 5: '+haplar;
+      });
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
+<style>
+/* V65: kadro kutulari - Ev kirmizi, Dep mavi, her kartta ayni */
+.fsaKadroKutu{border-radius:12px;overflow:hidden;margin-top:8px;border:1px solid #334155;background:#0B1120}
+.fsaKadroBas{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-weight:900;font-size:14px;color:#fff}
+.fsaKadroKutu.ev .fsaKadroBas{background:linear-gradient(90deg,#991B1B,#DC2626)}
+.fsaKadroKutu.dep .fsaKadroBas{background:linear-gradient(90deg,#1E3A8A,#2563EB)}
+.fsaDizilis{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:2px 8px;font-size:13px}
+.fsaHat{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border-top:1px solid rgba(148,163,184,.15)}
+.fsaHatEtiket{flex-shrink:0;min-width:42px;text-align:center;font-size:11px;font-weight:900;color:#fff;border-radius:6px;padding:4px 0}
+.fsaHatEtiket.kl{background:#B45309}.fsaHatEtiket.def{background:#2563EB}.fsaHatEtiket.ort{background:#16A34A}.fsaHatEtiket.huc{background:#DC2626}
+.fsaOyuncular{display:flex;flex-wrap:wrap;gap:4px}
+.fsaOyuncu{background:#1E293B;border:1px solid #334155;border-radius:7px;padding:3px 7px;font-size:12.5px;color:#F1F5F9}
+.fsaTeknik{padding:6px 10px;font-size:12px;color:#94A3B8;border-top:1px solid rgba(148,163,184,.15)}
+</style>
+<script>
+(function(){
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function kutuYap(metin,sinif){
+    var m=metin.match(/^(Ev|Dep):\s*(.+)$/);
+    if(!m) return null;
+    var govde=m[2].trim();
+    var teknik='';
+    var tp=govde.split(/\|\s*Teknik Direk\w*:\s*/i);
+    if(tp.length>1){govde=tp[0].trim();teknik=tp[1].trim();}
+    var parcalar=govde.split(/\s+-\s+/);
+    var takim=parcalar[0].trim();
+    var dizilis='',kadro='';
+    if(parcalar.length>=3 && /^\d(-\d)+$/.test(parcalar[1].trim())){
+      dizilis=parcalar[1].trim(); kadro=parcalar.slice(2).join(' - ');
+    }else if(parcalar.length>=2){
+      kadro=parcalar.slice(1).join(' - ');
+    }else return null;
+    var hatlar=kadro.split(';').map(function(h){return h.trim();}).filter(Boolean);
+    if(!hatlar.length) return null;
+    var etiketler=hatlar.map(function(_,i){
+      if(i===0)return['KL','kl'];
+      if(i===hatlar.length-1)return['HUC','huc'];
+      if(i===1)return['DEF','def'];
+      return['ORT','ort'];
+    });
+    var h='<div class="fsaKadroKutu '+sinif+'"><div class="fsaKadroBas"><span>'+esc(m[1].toUpperCase()+': '+takim)+'</span>'+(dizilis?'<span class="fsaDizilis">'+esc(dizilis)+'</span>':'')+'</div>';
+    hatlar.forEach(function(hat,i){
+      var oyuncular=hat.split(',').map(function(o){return o.trim();}).filter(Boolean);
+      h+='<div class="fsaHat"><span class="fsaHatEtiket '+etiketler[i][1]+'">'+etiketler[i][0]+'</span><span class="fsaOyuncular">'+oyuncular.map(function(o){return '<span class="fsaOyuncu">'+esc(o)+'</span>';}).join('')+'</span></div>';
+    });
+    if(teknik)h+='<div class="fsaTeknik">Teknik Direktör: '+esc(teknik)+'</div>';
+    return h+'</div>';
+  }
+  function uygula(){
+    document.querySelectorAll('.fsaSatir').forEach(function(s){
+      var b=s.querySelector('b'); if(!b) return;
+      if((b.textContent||'').indexOf('MUHTEMEL')<0) return;
+      var sp=s.querySelector('span'); if(!sp || sp.dataset.fsaKadro) return;
+      var metin=sp.innerHTML.split(/<br\s*\/?>/i).map(function(x){
+        var d=document.createElement('div'); d.innerHTML=x; return d.textContent.trim();
+      }).filter(Boolean);
+      var kutular=[];
+      metin.forEach(function(x){
+        var k=kutuYap(x,x.indexOf('Dep:')===0?'dep':'ev');
+        if(k)kutular.push(k);
+      });
+      if(kutular.length){sp.dataset.fsaKadro='1';sp.innerHTML=kutular.join('');}
+    });
+  }
+  setInterval(uygula,600);
+  uygula();
+})();
+</script>
 </body></html>
