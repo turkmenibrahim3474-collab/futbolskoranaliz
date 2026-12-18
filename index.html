@@ -2243,7 +2243,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var simdi=Date.now(), aday=[];
     maclar.forEach(function(m){
       var zaman=new Date(m.tarih).getTime(); if(!zaman||zaman<simdi) return;
-      var gun=new Date(zaman); var ertesi=new Date(hedefGun+'T12:00:00'); ertesi.setDate(ertesi.getDate()+1); if(gunAnahtar(gun)!==hedefGun&&gunAnahtar(gun)!==gunAnahtar(ertesi)) return;
+      if(zaman>simdi+7*86400000) return; window.__fsaMedGelecek=(window.__fsaMedGelecek||0)+1; if(m.ust&&m.alt)window.__fsaMedUstlu=(window.__fsaMedUstlu||0)+1;
       if(!m.ms1||!m.msx||!m.ms2||!m.ust||!m.alt) return;
       var toplam=1/m.ms1+1/m.msx+1/m.ms2;
       var pUst=(1/m.ust)/((1/m.ust)+(1/m.alt));
@@ -2268,7 +2268,7 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
       var puan=Math.abs(Math.log(toplamOran/14))*100-dizi.reduce(function(s,x){return s+x.ihtimal;},0)*10;
       if(puan<enPuan){enPuan=puan;enIyi={maclar:dizi,toplamOran:toplamOran};}
     }
-    window.__fsaMedTeshis={taranan:maclar.length,aday:aday.length}; return enIyi;
+    window.__fsaMedTeshis={taranan:maclar.length,aday:aday.length,gelecek:window.__fsaMedGelecek||0,ustlu:window.__fsaMedUstlu||0}; return enIyi;
   }
 
   function ciz(odds){
@@ -2294,13 +2294,13 @@ window.addEventListener('load',function(){ fsaModMotorAltina(); setTimeout(fsaMo
     var kupon=kayitli||kuponSec(odds,anahtar);
     if(kupon&&!kayitli){localStorage.setItem('fsaMedKupon_'+anahtar,JSON.stringify(kupon));}
     if(!kupon){
-      html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'Gece okuması':'Günün kuponu')+'</b><br>Küre bugün kupon vermiyor. Uygun gerçek maç bulunamadı, uydurma yapılmaz.'+(window.__fsaMedTeshis?'<br><span style="color:#94A3B8;font-size:11px">Taranan maç: '+window.__fsaMedTeshis.taranan+' • Uygun aday: '+window.__fsaMedTeshis.aday+'</span>':'')+'</div>';
+      html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'Gece okuması':'Günün kuponu')+'</b><br>Küre bugün kupon vermiyor. Uygun gerçek maç bulunamadı, uydurma yapılmaz.'+(window.__fsaMedTeshis?'<br><span style="color:#94A3B8;font-size:11px">Taranan: '+window.__fsaMedTeshis.taranan+' • Gelecek 7 gün: '+window.__fsaMedTeshis.gelecek+' • ÜST oranlı: '+window.__fsaMedTeshis.ustlu+' • Aday: '+window.__fsaMedTeshis.aday+'</span>':'')+'</div>';
     }else{
       var ihtimal=kupon.maclar.reduce(function(s,x){return s*x.ihtimal;},1);
       var aura=ihtimal>0.09?'🟡 Altın aura':(ihtimal>0.06?'🟣 Mor aura':'🌫️ Dumanlı aura');
       html+='<div class="fsaMedKutu"><b>🎟️ '+(gece?'🌙 Gece okuması — yarının kuponu':'Günün kuponu')+'</b> • '+aura;
       kupon.maclar.forEach(function(m){
-        var saat=new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+        var saat=new Date(m.tarih).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'})+' '+new Date(m.tarih).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
         html+='<div class="fsaMedMac"><b style="color:#fff">'+m.ev+' - '+m.dep+'</b> <span style="color:#A78BFA">'+saat+'</span><br><span class="fsaMedTip">'+m.tip+'</span> <b>~'+m.oran.toFixed(2)+'</b><br><span style="color:#94A3B8;font-size:11px">Gerçek oranlar: MS '+m.msOran.toFixed(2)+' • ÜST '+m.ustOran.toFixed(2)+' • Birleşik hesaplanan orandır</span></div>';
       });
       html+='<div style="margin-top:8px"><b>Toplam oran: ~'+kupon.toplamOran.toFixed(2)+'</b><br><span style="color:#C4B5FD">🎯 Gerçek tutma ihtimali yaklaşık %'+(ihtimal*100).toFixed(1)+'</span></div></div>';
