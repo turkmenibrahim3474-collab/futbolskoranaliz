@@ -2755,4 +2755,91 @@ setTimeout(function(){
     'Dolunay haftalarında favoriler daha kırılgan, yeni ay haftalarında ev sahipleri daha diri olur der kâhin.</div>');
 },1500);
 </script>
+
+<script>
+/* V97: Sezon Simulasyonu + Paralel Evren + Zaman Kapsulu */
+setTimeout(function(){
+  function sayfaIcerik(id,html){
+    var s=document.getElementById('fsaSayfa_'+id); if(!s)return;
+    s.innerHTML=s.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,html);
+  }
+  sayfaIcerik('sezon','<div class="fsaIcerikKutu">'+
+    '<button class="fsaAIBtn" onclick="fsaSim(203)">🇹🇷 Süper Lig</button>'+
+    '<button class="fsaAIBtn" onclick="fsaSim(2)">⭐ Şampiyonlar Ligi</button>'+
+    '<button class="fsaAIBtn" onclick="fsaSim(3)">🟠 Avrupa Ligi</button>'+
+    '<button class="fsaAIBtn" onclick="fsaSim(848)">🟢 Konferans Ligi</button>'+
+    '<div class="fsaAICevap" id="fsaSimCevap">Lig seç, sezonu 1000 kez simüle edeyim.</div></div>');
+  window.fsaSim=function(lid){
+    var c=document.getElementById('fsaSimCevap'); c.textContent='🎲 Simüle ediliyor...';
+    fetch('sim.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(sim){
+      var L=sim[String(lid)];
+      if(!L||!L.tablo.length){c.textContent='Tablo verisi henüz yok. Robot ilk çalışmasında getirecek.';return;}
+      var N=1000, sayac={};
+      L.tablo.forEach(function(t){sayac[t.takim]={sampiyon:0,ilk8:0,playoff:0,elenme:0,kume:0};});
+      for(var i=0;i<N;i++){
+        var puan={}; L.tablo.forEach(function(t){puan[t.takim]=t.puan;});
+        L.fikstur.forEach(function(m){
+          if(!(m.ev in puan)||!(m.dep in puan))return;
+          var fark=(puan[m.ev]-puan[m.dep])/30+0.25;
+          var pEv=1/(1+Math.exp(-fark));
+          var r=Math.random();
+          if(r<pEv*0.72)puan[m.ev]+=3; else if(r<pEv*0.72+0.26){puan[m.ev]++;puan[m.dep]++;} else puan[m.dep]+=3;
+        });
+        var sirali=Object.keys(puan).sort(function(a,b){return puan[b]-puan[a];});
+        if(sayac[sirali[0]])sayac[sirali[0]].sampiyon++;
+        sirali.forEach(function(takim,idx){
+          if(!sayac[takim])return;
+          if(idx<8)sayac[takim].ilk8++; else if(idx<24)sayac[takim].playoff++; else sayac[takim].elenme++;
+          if(idx>=sirali.length-3)sayac[takim].kume++;
+        });
+      }
+      var satirlar=Object.keys(sayac).map(function(takim){
+        var s=sayac[takim];
+        return lid===203
+          ? [s.sampiyon,takim+' — Şampiyon %'+Math.round(s.sampiyon/N*100)+' • Küme %'+Math.round(s.kume/N*100)]
+          : [s.ilk8,takim+' — İlk 8 %'+Math.round(s.ilk8/N*100)+' • Play-off %'+Math.round(s.playoff/N*100)+' • Elenme %'+Math.round(s.elenme/N*100)];
+      }).sort(function(a,b){return b[0]-a[0];}).slice(0,12);
+      c.innerHTML='<b>'+L.lig+'</b> • Kalan maç: '+L.fikstur.length+'<br>'+satirlar.map(function(s){return s[1];}).join('<br>');
+    }).catch(function(){c.textContent='sim.json bulunamadı. Önce robotu bir kez çalıştırman gerekiyor.';});
+  };
+  sayfaIcerik('paralel','<div class="fsaIcerikKutu"><button class="fsaAIBtn" id="fsaParBtn">🪐 İlk Kartı 1000 Evrende Oynat</button><div class="fsaAICevap" id="fsaParCevap"></div></div>');
+  var pb=document.getElementById('fsaParBtn');
+  if(pb)pb.onclick=function(){
+    var kart=document.querySelector('#liste .card');
+    var c=document.getElementById('fsaParCevap');
+    if(!kart){c.textContent='Önce bir kart oluşturman gerekiyor.';return;}
+    var metin=kart.textContent||'';
+    var baslik=(kart.querySelector('h2')||{}).textContent||'Maç';
+    var xg=metin.match(/xG[^0-9]*([0-9]+[.,][0-9]+)[^0-9]+([0-9]+[.,][0-9]+)/i);
+    var evX=xg?parseFloat(xg[1].replace(',','.')):1.4, depX=xg?parseFloat(xg[2].replace(',','.')):1.1;
+    function poisson(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+    var skorlar={},ev=0,ber=0,dep=0;
+    for(var i=0;i<1000;i++){var a=poisson(evX),b=poisson(depX);var s=a+'-'+b;skorlar[s]=(skorlar[s]||0)+1;if(a>b)ev++;else if(a===b)ber++;else dep++;}
+    var en=Object.keys(skorlar).sort(function(a,b){return skorlar[b]-skorlar[a];}).slice(0,5);
+    c.innerHTML='<b>'+baslik+'</b><br>Ev %'+Math.round(ev/10)+' • Beraberlik %'+Math.round(ber/10)+' • Dep %'+Math.round(dep/10)+'<br>'+
+      en.map(function(s){return s+': '+skorlar[s]+' evren';}).join('<br>');
+  };
+  sayfaIcerik('kapsul','<div class="fsaIcerikKutu">'+
+    '<input class="fsaAIInput" id="fsaKapTahmin" placeholder="Tahminin (örn: 2-1 ev kazanır)">'+
+    '<input class="fsaAIInput" type="date" id="fsaKapTarih">'+
+    '<button class="fsaAIBtn" id="fsaKapBtn">⏳ Kapsülü Kilitle</button>'+
+    '<div class="fsaAICevap" id="fsaKapCevap"></div></div>');
+  function kapsulGoster(){
+    var c=document.getElementById('fsaKapCevap'); if(!c)return;
+    var k=null; try{k=JSON.parse(localStorage.getItem('fsaKapsul')||'null');}catch(e){}
+    if(!k){c.textContent='Henüz kapsül yok.';return;}
+    if(new Date(k.tarih)<=new Date())c.innerHTML='🔓 Kapsül açıldı!<br>Tahminin: <b>'+k.tahmin+'</b><br>Sonucu sonuçlardan kontrol et.';
+    else c.innerHTML='🔒 Kapsül kilitli. Açılış: '+new Date(k.tarih).toLocaleDateString('tr-TR');
+  }
+  var kb=document.getElementById('fsaKapBtn');
+  if(kb)kb.onclick=function(){
+    var tahmin=document.getElementById('fsaKapTahmin').value.trim();
+    var tarih=document.getElementById('fsaKapTarih').value;
+    if(!tahmin||!tarih){document.getElementById('fsaKapCevap').textContent='Tahmin ve tarih girmen gerekiyor.';return;}
+    localStorage.setItem('fsaKapsul',JSON.stringify({tahmin:tahmin,tarih:tarih}));
+    kapsulGoster();
+  };
+  kapsulGoster();
+},1600);
+</script>
 </body></html>
