@@ -1,4 +1,4 @@
-# SONUC ROBOTU V8 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V9 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -64,36 +64,37 @@ jobs:
         run: |
           python3 - << 'PY'
           import json, urllib.request
-          from datetime import datetime, timedelta
+          from datetime import datetime, timezone
           from zoneinfo import ZoneInfo
           LIGLER = {'203':('Super Lig','tur.1'),'2':('Sampiyonlar Ligi','uefa.champions'),'3':('Avrupa Ligi','uefa.europa'),'848':('Konferans Ligi','uefa.europa.conf')}
           def cek(url):
               req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
               with urllib.request.urlopen(req, timeout=60) as r:
                   return json.loads(r.read().decode('utf-8'))
-          bugun = datetime.now(ZoneInfo('Europe/Istanbul'))
           sim = {}
           for lid,(ad,kod_lig) in LIGLER.items():
-              takimlar, maclar, gorulen = [], [], set()
+              takimlar, maclar, gorulen, takim_idler = [], [], set(), []
               try:
                   veri = cek(f'https://site.api.espn.com/apis/v2/sports/soccer/{kod_lig}/standings')
                   for cocuk in veri.get('children',[veri]):
                       for giris in cocuk.get('standings',{}).get('entries',[]):
                           ist = {s['name']:s.get('value',0) for s in giris.get('stats',[])}
                           takimlar.append({'takim':giris['team']['displayName'],'puan':ist.get('points',0),'av':ist.get('pointDifferential',0),'mac':ist.get('gamesPlayed',0)})
+                          takim_idler.append(giris['team']['id'])
               except Exception as e:
                   print('TABLO HATA',ad,e)
-              for parca in range(9):
-                  bas = bugun + timedelta(days=parca*30)
-                  aralik = bas.strftime('%Y%m%d') + '-' + (bas+timedelta(days=29)).strftime('%Y%m%d')
+              simdi = datetime.now(timezone.utc)
+              for tid in takim_idler:
                   try:
-                      veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod_lig}/scoreboard?dates={aralik}')
+                      veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod_lig}/teams/{tid}/schedule')
                   except Exception as e:
-                      print('FIKSTUR HATA',ad,aralik,e); continue
+                      print('PROGRAM HATA',ad,tid,e); continue
                   for ev in veri.get('events',[]):
                       if ev.get('id') in gorulen: continue
                       gorulen.add(ev.get('id'))
                       try:
+                          tarih = datetime.fromisoformat(ev['date'].replace('Z','+00:00'))
+                          if tarih < simdi: continue
                           yaris = ev['competitions'][0]
                           if yaris['status']['type'].get('completed'): continue
                           ev_t = dep_t = None
