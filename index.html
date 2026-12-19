@@ -2793,12 +2793,12 @@ setTimeout(function(){
           if(idx>=sirali.length-3)sayac[takim].kume++;
         });
       }
-      var satirlar=Object.keys(sayac).map(function(takim){
+      var satirlar=L.tablo.slice().sort(function(a,b){return b.puan-a.puan;}).map(function(tt){var takim=tt.takim;
         var s=sayac[takim];
         return lid===203
           ? [s.sampiyon,takim+' — Şampiyon %'+Math.round(s.sampiyon/N*100)+' • Küme %'+Math.round(s.kume/N*100)]
           : [s.ilk8,takim+' — İlk 8 %'+Math.round(s.ilk8/N*100)+' • Play-off %'+Math.round(s.playoff/N*100)+' • Elenme %'+Math.round(s.elenme/N*100)];
-      }).sort(function(a,b){return b[0]-a[0];}).slice(0,12);
+      });
       c.innerHTML='<b>'+L.lig+'</b> • Kalan maç: '+L.fikstur.length+'<br>'+satirlar.map(function(s){return s[1];}).join('<br>');
     }).catch(function(){c.textContent='sim.json bulunamadı. Önce robotu bir kez çalıştırman gerekiyor.';});
   };
