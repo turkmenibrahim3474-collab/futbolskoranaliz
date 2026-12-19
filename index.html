@@ -2758,7 +2758,7 @@ setTimeout(function(){
 
 <script>
 /* V97: Sezon Simulasyonu + Paralel Evren + Zaman Kapsulu */
-setTimeout(function(){
+var fsaSimDeneme=0; var fsaSimTimer=setInterval(function(){ fsaSimDeneme++; if(!document.getElementById('fsaSayfa_sezon')&&fsaSimDeneme<30) return; clearInterval(fsaSimTimer);
   function sayfaIcerik(id,html){
     var s=document.getElementById('fsaSayfa_'+id); if(!s)return;
     s.innerHTML=s.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,html);
@@ -2852,6 +2852,6 @@ setTimeout(function(){
     kapsulGoster();
   };
   kapsulGoster();
-},1600);
+},500);
 </script>
 </body></html>
