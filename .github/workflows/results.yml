@@ -1,4 +1,4 @@
-# SONUC ROBOTU V9 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V10 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -86,7 +86,9 @@ jobs:
               simdi = datetime.now(timezone.utc)
               for tid in takim_idler:
                   try:
-                      veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod_lig}/teams/{tid}/schedule')
+                      sezon = datetime.now(ZoneInfo('Europe/Istanbul')).year
+                      if datetime.now(ZoneInfo('Europe/Istanbul')).month < 7: sezon -= 1
+                      veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod_lig}/teams/{tid}/schedule?season={sezon}')
                   except Exception as e:
                       print('PROGRAM HATA',ad,tid,e); continue
                   for ev in veri.get('events',[]):
