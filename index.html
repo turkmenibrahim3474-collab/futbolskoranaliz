@@ -2778,13 +2778,25 @@ setTimeout(function(){
       L.tablo.forEach(function(t){sayac[t.takim]={sampiyon:0,ilk8:0,playoff:0,elenme:0,kume:0};});
       for(var i=0;i<N;i++){
         var puan={}; L.tablo.forEach(function(t){puan[t.takim]=t.puan;});
-        L.fikstur.forEach(function(m){
-          if(!(m.ev in puan)||!(m.dep in puan))return;
-          var fark=(puan[m.ev]-puan[m.dep])/30+0.25;
-          var pEv=1/(1+Math.exp(-fark));
-          var r=Math.random();
-          if(r<pEv*0.72)puan[m.ev]+=3; else if(r<pEv*0.72+0.26){puan[m.ev]++;puan[m.dep]++;} else puan[m.dep]+=3;
-        });
+        if(L.fikstur.length){
+          L.fikstur.forEach(function(m){
+            if(!(m.ev in puan)||!(m.dep in puan))return;
+            var fark=(puan[m.ev]-puan[m.dep])/30+0.25;
+            var pEv=1/(1+Math.exp(-fark));
+            var r=Math.random();
+            if(r<pEv*0.72)puan[m.ev]+=3; else if(r<pEv*0.72+0.26){puan[m.ev]++;puan[m.dep]++;} else puan[m.dep]+=3;
+          });
+        }else{
+          var toplamMac=(lid===203?34:8);
+          L.tablo.forEach(function(t){
+            var kalan=Math.max(0,toplamMac-(t.mac||0));
+            var guc=t.mac? (t.puan/t.mac)/3 : 0.4;
+            for(var k=0;k<kalan;k++){
+              var r=Math.random();
+              if(r<guc*0.85)puan[t.takim]+=3; else if(r<guc*0.85+0.26)puan[t.takim]+=1;
+            }
+          });
+        }
         var sirali=Object.keys(puan).sort(function(a,b){return puan[b]-puan[a];});
         if(sayac[sirali[0]])sayac[sirali[0]].sampiyon++;
         sirali.forEach(function(takim,idx){
