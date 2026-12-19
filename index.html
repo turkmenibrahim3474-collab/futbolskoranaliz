@@ -2601,4 +2601,59 @@ html,body{overflow-x:hidden!important}
 /* V91: panel tam ekran */
 #fsaAsistanPanel{left:0!important;right:0!important;bottom:0!important;top:0!important;width:100%!important;max-height:100dvh!important;height:100dvh!important;border-radius:0!important;border:none!important;padding:16px!important}
 </style>
+
+<style>
+.fsaAIInput{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #4C1D95;background:#0D0A24;color:#fff;font-size:14px;margin-bottom:8px}
+.fsaAIBtn{width:100%;padding:12px;border:none;border-radius:999px;background:linear-gradient(90deg,#B45309,#7C3AED);color:#fff;font-weight:900;cursor:pointer;margin-bottom:10px}
+.fsaAICevap{background:linear-gradient(180deg,#14102E,#0D0A24);border:1px solid #4C1D95;border-radius:14px;padding:12px;font-size:13.5px;line-height:1.7;text-align:center;color:#EDE9FE;white-space:pre-wrap}
+</style>
+<script>
+(function(){
+  var MODEL='gemini-3.8-flash';
+  function anahtar(){return localStorage.getItem('fsaGeminiKey')||'';}
+  function kartVerisi(){
+    var kartlar=Array.from(document.querySelectorAll('#liste .card')).slice(0,12);
+    if(!kartlar.length)return 'Kart yok.';
+    return kartlar.map(function(k){return (k.textContent||'').replace(/\s+/g,' ').slice(0,350);}).join('\n---\n');
+  }
+  function defterVerisi(){
+    var s=[];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('fsaMedKupon_')===0)s.push(k+': '+localStorage.getItem(k));}
+    return s.length?s.join('\n'):'Defter kaydı yok.';
+  }
+  window.fsaAI=function(prompt,hedefId){
+    var hedef=document.getElementById(hedefId); if(!hedef)return;
+    if(!anahtar()){hedef.textContent='Önce anahtarı girmen gerekiyor.';return;}
+    hedef.textContent='🔮 Küre düşünüyor...';
+    var sistem='Sen profesyonel bir kâhinsin ve futbol analiz asistanısın. Samimi hitap kullanma, profesyonel ve gizemli bir dil kullan. SADECE sana verilen veriyi kullan; oran, skor, kadro, sakatlık uydurma. Veri yoksa veri olmadığını söyle. Kısa ve net yaz, en fazla 6-7 cümle.';
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent?key='+encodeURIComponent(anahtar()),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system_instruction:{parts:[{text:sistem}]},contents:[{parts:[{text:prompt}]}]})
+    }).then(function(r){return r.json();}).then(function(j){
+      if(j.error){hedef.textContent='Anahtar kabul edilmedi ya da sınır doldu: '+(j.error.message||'');return;}
+      var metin=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');
+      hedef.textContent=metin||'Cevap alınamadı, tekrar dene.';
+    }).catch(function(){hedef.textContent='Bağlantı yok, interneti kontrol et.';});
+  };
+  function anahtarKutusu(){
+    return '<div id="fsaAnahtarAlan">'+(anahtar()?'':'<input class="fsaAIInput" id="fsaAnahtarInput" type="password" placeholder="🔑 Anahtarı buraya yapıştır"><button class="fsaAIBtn" onclick="localStorage.setItem(\'fsaGeminiKey\',document.getElementById(\'fsaAnahtarInput\').value.trim());location.reload()">Anahtarı Kaydet</button>')+'</div>';
+  }
+  setTimeout(function(){
+    var soru=document.getElementById('fsaSayfa_soru');
+    if(soru)soru.innerHTML=soru.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,anahtarKutusu()+'<input class="fsaAIInput" id="fsaSoruInput" placeholder="Sorunu yaz..."><button class="fsaAIBtn" onclick="fsaAI(\'Kullanıcının kartları:\n\'+window.__kartVeri()+\'\n\nSoru: \'+document.getElementById(\'fsaSoruInput\').value,\'fsaSoruCevap\')">Sor</button><div class="fsaAICevap" id="fsaSoruCevap"></div>');
+    window.__kartVeri=kartVerisi;
+    var kurucu=document.getElementById('fsaSayfa_kurucu');
+    if(kurucu)kurucu.innerHTML=kurucu.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,'<button class="fsaAIBtn" onclick="fsaAI(\'Şu kartlardan 3 maçlık dengeli bir kupon kur, her maçın gerekçesini yaz. Sadece kartlardaki oranları kullan:\n\'+window.__kartVeri(),\'fsaKurucuCevap\')">🎟️ Kupon Kur</button><div class="fsaAICevap" id="fsaKurucuCevap"></div>');
+    var risk=document.getElementById('fsaSayfa_risk');
+    if(risk)risk.innerHTML=risk.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,'<button class="fsaAIBtn" onclick="fsaAI(\'Şu kartları tara, model ile piyasanın ters düştüğü riskli maçları uyarı olarak listele:\n\'+window.__kartVeri(),\'fsaRiskCevap\')">⚠️ Riskleri Tara</button><div class="fsaAICevap" id="fsaRiskCevap"></div>');
+    var koc=document.getElementById('fsaSayfa_koc');
+    if(koc)koc.innerHTML=koc.innerHTML.replace(/<div class="fsaIcerikKutu">.*?<\/div>/,'<button class="fsaAIBtn" onclick="fsaAI(\'Şu kupon defterine bak, hangi tip seçimler tutuyor hangileri yatıyor, ders çıkar:\n\'+window.__defterVeri(),\'fsaKocCevap\')">📓 Defteri Yorumla</button><div class="fsaAICevap" id="fsaKocCevap"></div>');
+    window.__defterVeri=defterVerisi;
+    var cirak=document.getElementById('fsaSayfa_cirak');
+    if(cirak)cirak.innerHTML+='<button class="fsaAIBtn" onclick="fsaAI(\'Bugünün tarihi: \'+new Date().toLocaleDateString(\'tr-TR\')+\'. Kullanıcının burcu ve bilgileri sayfada yazıyor, ona özel günlük kâhin yorumu yaz. Kartları: \'+window.__kartVeri(),\'fsaKahinCevap\')">🔮 Günlük Yorumumu Yaz</button><div class="fsaAICevap" id="fsaKahinCevap"></div>';
+    var kupon=document.getElementById('fsaSayfa_kupon');
+    if(kupon)kupon.innerHTML+='<button class="fsaAIBtn" onclick="fsaAI(\'Şu kuponu neden seçtiğini kâhin diliyle açıkla, sadece verilen oranları kullan:\n\'+document.getElementById(\'fsaSayfa_kupon\').textContent,\'fsaKuponCevap\')">🎟️ Kuponu Açıkla</button><div class="fsaAICevap" id="fsaKuponCevap"></div>';
+  },900);
+})();
+</script>
 </body></html>
