@@ -2811,7 +2811,7 @@ setTimeout(function(){
           ? [s.sampiyon,takim+' — Şampiyon %'+Math.round(s.sampiyon/N*100)+' • Küme %'+Math.round(s.kume/N*100)]
           : [s.ilk8,takim+' — İlk 8 %'+Math.round(s.ilk8/N*100)+' • Play-off %'+Math.round(s.playoff/N*100)+' • Elenme %'+Math.round(s.elenme/N*100)];
       });
-      c.innerHTML='<b>'+L.lig+'</b> • Kalan maç: '+L.fikstur.length+'<br>'+satirlar.map(function(s){return s[1];}).join('<br>');
+      c.innerHTML='<b>'+L.lig+'</b> • Kalan maç: yaklaşık hesap'<br>'+satirlar.map(function(s){return s[1];}).join('<br>');
     }).catch(function(){c.textContent='sim.json bulunamadı. Önce robotu bir kez çalıştırman gerekiyor.';});
   };
   sayfaIcerik('paralel','<div class="fsaIcerikKutu"><button class="fsaAIBtn" id="fsaParBtn">🪐 İlk Kartı 1000 Evrende Oynat</button><div class="fsaAICevap" id="fsaParCevap"></div></div>');
