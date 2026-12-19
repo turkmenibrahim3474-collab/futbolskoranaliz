@@ -1,4 +1,4 @@
-# SONUC ROBOTU V6 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V7 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -84,18 +84,25 @@ jobs:
                           takimlar.append({'takim':giris['team']['displayName'],'puan':ist.get('points',0),'av':ist.get('pointDifferential',0),'mac':ist.get('gamesPlayed',0)})
               except Exception as e:
                   print('TABLO HATA',ad,e)
-              try:
-                  veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod}/scoreboard?dates={aralik}&limit=500')
+              gorulen = set()
+              for parca in range(9):
+                  bas = bugun + timedelta(days=parca*30)
+                  aralik = bas.strftime('%Y%m%d') + '-' + (bas+timedelta(days=29)).strftime('%Y%m%d')
+                  try:
+                      veri = cek(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{kod}/scoreboard?dates={aralik}')
+                  except Exception as e:
+                      print('FIKSTUR HATA',ad,aralik,e); continue
                   for ev in veri.get('events',[]):
-                      yaris = ev['competitions'][0]
-                      if yaris['status']['type'].get('completed'): continue
-                      ev_t = dep_t = None
-                      for r in yaris['competitors']:
-                          if r['homeAway']=='home': ev_t=r['team']['displayName']
-                          else: dep_t=r['team']['displayName']
-                      if ev_t and dep_t:
-                          maclar.append({'ev':ev_t,'dep':dep_t,'tarih':ev['date']})
-              except Exception as e:
+                      if ev['id'] in gorulen: continue
+                      gorulen.add(ev['id'])
+                          yaris = ev['competitions'][0]
+                          if yaris['status']['type'].get('completed'): continue
+                          ev_t = dep_t = None
+                          for r in yaris['competitors']:
+                              if r['homeAway']=='home': ev_t=r['team']['displayName']
+                              else: dep_t=r['team']['displayName']
+                          if ev_t and dep_t:
+                              maclar.append({'ev':ev_t,'dep':dep_t,'tarih':ev['date']})
                   print('FIKSTUR HATA',ad,e)
               sim[lid] = {'lig':ad,'tablo':takimlar,'fikstur':maclar}
               print(ad,'takim:',len(takimlar),'kalan mac:',len(maclar))
