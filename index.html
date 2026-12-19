@@ -2656,4 +2656,22 @@ html,body{overflow-x:hidden!important}
   },900);
 })();
 </script>
+
+<script>
+/* V93: buton baglantilarini duzelt */
+setTimeout(function(){
+  function bagla(sayfaId,fn){
+    var s=document.getElementById(sayfaId); if(!s)return;
+    var b=s.querySelector('.fsaAIBtn'); if(b)b.onclick=fn;
+  }
+  bagla('fsaSayfa_soru',function(){fsaAI('Kullanıcının kartları: '+window.__kartVeri()+' Soru: '+document.getElementById('fsaSoruInput').value,'fsaSoruCevap');});
+  bagla('fsaSayfa_kurucu',function(){fsaAI('Şu kartlardan 3 maçlık dengeli bir kupon kur, her maçın gerekçesini yaz. Sadece kartlardaki oranları kullan: '+window.__kartVeri(),'fsaKurucuCevap');});
+  bagla('fsaSayfa_risk',function(){fsaAI('Şu kartları tara, model ile piyasanın ters düştüğü riskli maçları uyarı olarak listele: '+window.__kartVeri(),'fsaRiskCevap');});
+  bagla('fsaSayfa_koc',function(){fsaAI('Şu kupon defterine bak, hangi tip seçimler tutuyor hangileri yatıyor, ders çıkar: '+window.__defterVeri(),'fsaKocCevap');});
+  var c=document.getElementById('fsaSayfa_cirak');
+  if(c){var b=c.querySelector('.fsaAIBtn'); if(b)b.onclick=function(){fsaAI('Bugünün tarihi: '+new Date().toLocaleDateString('tr-TR')+'. Kullanıcıya özel günlük kâhin yorumu yaz. Kartları: '+window.__kartVeri(),'fsaKahinCevap');};}
+  var k=document.getElementById('fsaSayfa_kupon');
+  if(k){var b2=k.querySelector('.fsaAIBtn'); if(b2)b2.onclick=function(){fsaAI('Şu kuponu neden seçtiğini kâhin diliyle açıkla, sadece verilen oranları kullan: '+k.textContent,'fsaKuponCevap');};}
+},1200);
+</script>
 </body></html>
