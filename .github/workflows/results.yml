@@ -1,4 +1,4 @@
-# SONUC ROBOTU V4 - her sabah 09:00 dun biten maclar
+# SONUC ROBOTU V5 + SIMULASYON TABLO/FIKSTUR - her sabah 09:00 dun biten maclar
 name: Sonuc Guncelle
 
 on:
@@ -59,10 +59,46 @@ jobs:
               json.dump(maclar,f,ensure_ascii=False)
           PY
 
+
+      - name: Tablo ve fikstur cek (simulasyon)
+        env:
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+        run: |
+          python3 - << 'PY'
+          import json, os, urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          LIGLER = {203:'Super Lig', 2:'Sampiyonlar Ligi', 3:'Avrupa Ligi', 848:'Konferans Ligi'}
+          sezon = datetime.now(ZoneInfo('Europe/Istanbul')).year
+          if datetime.now(ZoneInfo('Europe/Istanbul')).month < 7: sezon -= 1
+          def cek(url):
+              req = urllib.request.Request(url, headers={'x-apisports-key': os.environ['APIFOOTBALL_KEY']})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode('utf-8'))
+          sim = {}
+          for lid, ad in LIGLER.items():
+              try:
+                  tablo = cek(f'https://v3.football.api-sports.io/standings?league={lid}&season={sezon}')
+                  fikstur = cek(f'https://v3.football.api-sports.io/fixtures?league={lid}&season={sezon}&status=NS-TBD')
+                  takimlar = []
+                  resp = tablo.get('response', [])
+                  if resp:
+                      for grup in resp[0]['league']['standings']:
+                          for s in grup:
+                              takimlar.append({'takim': s['team']['name'], 'puan': s['points'], 'av': s['goalsDiff'], 'mac': s['all']['played']})
+                  maclar = [{'ev': m['teams']['home']['name'], 'dep': m['teams']['away']['name'], 'tarih': m['fixture']['date']} for m in fikstur.get('response', [])]
+                  sim[str(lid)] = {'lig': ad, 'tablo': takimlar, 'fikstur': maclar}
+                  print(ad, 'takim:', len(takimlar), 'kalan mac:', len(maclar))
+              except Exception as e:
+                  print('HATA', ad, e)
+          with open('sim.json','w',encoding='utf-8') as f:
+              json.dump(sim,f,ensure_ascii=False)
+          PY
+
       - name: Degistiyse kaydet
         run: |
           git config user.name "sonuc-robot"
           git config user.email "sonuc-robot@users.noreply.github.com"
-          git add results.json
+          git add results.json sim.json
           git diff --cached --quiet || git commit -m "Dunku sonuclar guncellendi"
           git push
